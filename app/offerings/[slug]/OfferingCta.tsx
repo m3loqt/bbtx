@@ -13,6 +13,7 @@ export function OfferingCta({
   offeringId,
   option,
   variant = "primary",
+  placement = "bottom",
 }: {
   label: string;
   inquiry: EngagementInquiry;
@@ -20,6 +21,8 @@ export function OfferingCta({
   /** Which of two choices on one page (the staying-relevant page has two). */
   option?: "workshop" | "private_analysis";
   variant?: "primary" | "secondary";
+  /** Which button on the page was pressed: the one under the hero, or the one that closes the body. */
+  placement?: "top" | "bottom";
 }) {
   const style =
     variant === "primary"
@@ -30,7 +33,7 @@ export function OfferingCta({
       type="button"
       onClick={() => {
         // Only fixed values are sent: never anything a visitor typed.
-        trackEvent("offering_cta_click", { offering_id: offeringId, offering_option: option, inquiry_type: inquiry });
+        trackEvent("offering_cta_click", { offering_id: offeringId, offering_option: option, inquiry_type: inquiry, placement });
         window.dispatchEvent(new CustomEvent("openContact", { detail: { inquiry } }));
       }}
       className={`group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-md px-8 py-3 text-center text-[1.0625rem] font-medium leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] sm:w-auto ${style}`}

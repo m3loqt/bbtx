@@ -4,7 +4,11 @@ import { ArrowUpRight } from "@/app/components/ArrowIcon";
 import Image from "next/image";
 import { altFor } from "@/lib/seo/image-alt";
 
-export function CTA() {
+/**
+ * The site's closing call-to-action. The wording is fixed. A page may pass the inquiry type its "Send us a
+ * Message" button should open the contact form on; with none, it opens the form as it always did.
+ */
+export function CTA({ inquiry }: { inquiry?: string } = {}) {
   return (
     <section className="relative z-[1] flex min-h-[640px] w-full items-center overflow-hidden sm:min-h-[720px] lg:min-h-[820px]">
       {/* Full-bleed background */}
@@ -29,7 +33,9 @@ export function CTA() {
           </a>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event("openContact"))}
+            onClick={() =>
+              window.dispatchEvent(inquiry ? new CustomEvent("openContact", { detail: { inquiry } }) : new Event("openContact"))
+            }
             className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
           >
             Send us a Message

@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Nav } from "@/app/components/Nav";
 import { Footer } from "@/app/components/Footer";
 import { JsonLd } from "@/app/components/JsonLd";
 import { FAQ } from "@/app/sections/FAQ";
+import { CTA } from "@/app/sections/CTA";
+import { TEAM } from "@/app/team/team-data";
 import { altFor } from "@/lib/seo/image-alt";
 import {
   OFFERINGS,
   getOffering,
   offeringUrl,
   type Fee,
+  type ListItem,
   type StandardOffering,
+  type Step,
   type WorkshopOffering,
 } from "@/lib/offerings/offerings";
 import { serif } from "../fonts";
@@ -87,8 +93,12 @@ export default async function OfferingPage({ params }: { params: Promise<Params>
       </section>
 
       <main>
+        {offering.layout === "standard" && offering.offerSummary && <OfferStrip offering={offering} />}
+        {offering.layout === "workshop" && <OptionsStrip offering={offering} />}
         <article className="mx-auto w-full max-w-[720px] px-6 pb-20 pt-12 md:pt-16">
           <Paragraphs items={offering.intro} />
+          {/* On the two-option page the card follows the opening, so it supports both the workshop and the analysis. */}
+          {offering.layout === "workshop" && offering.aboutGrant && <AboutGrant />}
           {offering.layout === "standard" ? (
             <StandardBody offering={offering} />
           ) : (
@@ -100,6 +110,7 @@ export default async function OfferingPage({ params }: { params: Promise<Params>
         {/* The homepage FAQ with this offering's five questions: the last section, directly above the footer. */}
         <JsonLd data={faqJsonLd(offering.faqs)} />
         <FAQ items={offering.faqs} eyebrow={offering.name} accent="#C8102E" compact />
+        {offering.layout === "standard" && offering.closing && <CTA inquiry={offering.cta.inquiry} />}
       </main>
 
       <Footer />
@@ -159,24 +170,39 @@ function SectionHeading({ children, level = 2 }: { children: React.ReactNode; le
   );
 }
 
-/** What is included: one item per row, hairlines between, a small red dot to lead each. */
-function Checklist({ items }: { items: readonly string[] }) {
+/**
+ * A list of short items: one per row, no dividers, a small red dot to lead each. An item is plain text, or a short
+ * title with one sentence under it (the list then gets a little more room between rows).
+ */
+function Checklist({ items }: { items: readonly ListItem[] }) {
+  const titled = items.some((item) => typeof item !== "string");
   return (
-    <ul className="mt-6 border-t border-black/15">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-4 border-b border-black/15 py-4 text-[1.125rem] leading-snug text-[#222222]">
-          <span className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8102E]" aria-hidden="true" />
-          <span>{item}</span>
-        </li>
-      ))}
+    <ul className={`mt-6 ${titled ? "space-y-6" : "space-y-4"}`}>
+      {items.map((item) => {
+        const title = typeof item === "string" ? null : item.title;
+        const text = typeof item === "string" ? item : item.text;
+        return (
+          <li key={title ?? text} className="flex items-start gap-4 text-[1.125rem] leading-snug text-[#222222]">
+            <span className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8102E]" aria-hidden="true" />
+            {title ? (
+              <div>
+                <p className="font-medium text-[#111111]">{title}</p>
+                <p className="mt-1 text-[1.0625rem] leading-[1.65] text-[#444444]">{text}</p>
+              </div>
+            ) : (
+              <span>{text}</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** The price, large, with its button beside it (below on a phone), under a solid rule. */
-function PriceBar({ fee, children }: { fee: Fee; children: React.ReactNode }) {
+/** The price, large, with its button beside it (below on a phone). No rule above it: the space does the separating. */
+function PriceBar({ fee, summary, children }: { fee: Fee; summary?: string; children: React.ReactNode }) {
   return (
-    <div className="mt-16 flex flex-col gap-8 border-t border-[#111111] pt-10 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-16 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
       <div>
         {fee.label && <p className="text-sm font-medium tracking-[0.04em] text-[#555555]">{fee.label}</p>}
         <p className="flex items-baseline gap-3">
@@ -185,24 +211,183 @@ function PriceBar({ fee, children }: { fee: Fee; children: React.ReactNode }) {
           </span>
           {fee.note && <span className="text-base text-[#555555]">{fee.note}</span>}
         </p>
+        {summary && <p className="mt-3 max-w-[22rem] text-balance text-base leading-snug text-[#444444]">{summary}</p>}
       </div>
       {children}
     </div>
   );
 }
 
+/**
+ * Price, one line about what it is, and the button, in a strip directly under the hero, so nobody has to
+ * scroll to learn the cost or how to start. The closing price and button further down stay.
+ */
+function OfferStrip({ offering }: { offering: StandardOffering }) {
+  return (
+    <section aria-label="Price and how to start" className="border-b border-black/10 bg-white">
+      <div className="mx-auto w-full max-w-[720px] px-6 py-7">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className={`${serif.className} text-[2.75rem] font-medium leading-none tracking-[-0.02em] text-[#111111]`}>
+              {offering.fee.amount}
+            </p>
+            <p className="mt-3 text-balance text-base leading-snug text-[#444444]">{offering.offerSummary}</p>
+          </div>
+          {/* The wrapper keeps the button at its natural width beside the text; on a phone it spans the row. */}
+          <div className="sm:shrink-0">
+            <OfferingCta label={offering.cta.label} inquiry={offering.cta.inquiry} offeringId={offering.id} placement="top" />
+          </div>
+        </div>
+        {offering.cta.note && <p className="mt-4 text-sm leading-snug text-[#555555]">{offering.cta.note}</p>}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The two options of a two-option page, each with its price, one line and its own button, directly under the hero, so
+ * a visitor sees both before scrolling. Same type and spacing as the one-option strip; the first is the primary button.
+ */
+function OptionsStrip({ offering }: { offering: WorkshopOffering }) {
+  const rows = [
+    { key: "workshop", ...offering.strip.workshop, fee: offering.workshop.fee, cta: offering.workshop.cta, option: "workshop", variant: "primary" },
+    { key: "private", ...offering.strip.private, fee: offering.private.fee, cta: offering.private.cta, option: "private_analysis", variant: "secondary" },
+  ] as const;
+  return (
+    <section aria-label="Prices and how to start" className="border-b border-black/10 bg-white">
+      <div className="mx-auto w-full max-w-[720px] px-6 py-7">
+        <div className="space-y-9">
+          {rows.map((row) => (
+            <div key={row.key} className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-medium tracking-[0.04em] text-[#555555]">{row.label}</p>
+                <p className="mt-1 flex items-baseline gap-3">
+                  <span className={`${serif.className} text-[2.75rem] font-medium leading-none tracking-[-0.02em] text-[#111111]`}>
+                    {row.fee.amount}
+                  </span>
+                  {row.fee.note && <span className="text-base text-[#555555]">{row.fee.note}</span>}
+                </p>
+                <p className="mt-3 max-w-[22rem] text-balance text-base leading-snug text-[#444444]">{row.summary}</p>
+              </div>
+              <div className="sm:shrink-0">
+                <OfferingCta
+                  label={row.cta.label}
+                  inquiry={row.cta.inquiry}
+                  offeringId={offering.id}
+                  option={row.option}
+                  variant={row.variant}
+                  placement="top"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-sm leading-snug text-[#555555]">{offering.strip.note}</p>
+      </div>
+    </section>
+  );
+}
+
+/** The process as a numbered list: a red numeral, a short title, one or two sentences. */
+function Steps({ items }: { items: readonly Step[] }) {
+  return (
+    <ol className="mt-8 space-y-8">
+      {items.map((step, i) => (
+        <li key={step.title} className="grid grid-cols-[3rem_1fr]">
+          <span className={`${serif.className} pt-0.5 text-[1.5rem] font-medium leading-none text-[#C8102E]`} aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <div>
+            <h3 className="text-[1.1875rem] font-medium leading-snug text-[#111111]">{step.title}</h3>
+            <p className="mt-2 text-[1.0625rem] leading-[1.65] text-[#444444]">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * Who is behind BBTx, before the price: his published photo and role, one sentence the site already uses (the
+ * homepage testimonials panel), and a link to the full profile. Short on purpose: repeating the whole bio here
+ * would make the link pointless. Tight padding so the photo can be large. A soft panel, not a ruled box.
+ */
+function AboutGrant() {
+  const grant = TEAM.grant;
+  return (
+    <section aria-labelledby="about-grant" className="mt-16 rounded-2xl bg-[#F6F6F6] p-4 sm:p-5">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+        <div className="relative aspect-[4/5] w-44 shrink-0 overflow-hidden rounded-xl sm:w-52">
+          <Image
+            src={grant.photo}
+            alt={altFor("/grantt.jpg")}
+            fill
+            // The source is a wide shot, so object-cover crops it to a portrait window around him. No CSS zoom: it
+            // magnifies a compressed JPEG and looks pixelated. The card is 208 x 260, so the visible picture is about
+            // 390 CSS px wide; `sizes` asks the optimizer for that (about 830 px on a Retina screen), not the full 2048.
+            sizes="400px"
+            className="object-cover"
+            style={{ objectPosition: "74% 50%" }}
+          />
+        </div>
+        <div>
+          <h2 id="about-grant" className={`${serif.className} text-[1.625rem] font-medium leading-tight tracking-[-0.01em] text-[#111111] md:text-[1.75rem]`}>
+            About Dr. Grant Tate
+          </h2>
+          <p className="mt-1 text-base text-[#555555]">{grant.role}</p>
+          <p className="mt-4 text-pretty text-[1.0625rem] leading-[1.65] text-[#333333]">{grant.summary}</p>
+          <Link
+            href={`/team/${grant.slug}`}
+            className="mt-1.5 inline-flex items-center gap-2 py-2.5 text-[1.0625rem] font-medium text-[#111111] underline decoration-black/30 underline-offset-4 transition-colors hover:text-[#C8102E] hover:decoration-[#C8102E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+          >
+            View Grant&apos;s full profile
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function StandardBody({ offering }: { offering: StandardOffering }) {
   return (
     <>
+      {offering.fit && (
+        <>
+          <SectionHeading>{offering.fit.heading}</SectionHeading>
+          <Checklist items={offering.fit.items} />
+        </>
+      )}
+
       <SectionHeading>What&apos;s Included</SectionHeading>
       <Checklist items={offering.included} />
+      {offering.includedNote && <p className="mt-6 text-[1.0625rem] leading-[1.65] text-[#555555]">{offering.includedNote}</p>}
 
       <SectionHeading>How It Works</SectionHeading>
-      <Paragraphs items={offering.how} className="mt-6" />
+      {offering.steps ? <Steps items={offering.steps} /> : <Paragraphs items={offering.how ?? []} className="mt-6" />}
 
-      <PriceBar fee={offering.fee}>
-        <OfferingCta label={offering.cta.label} inquiry={offering.cta.inquiry} offeringId={offering.id} />
+      {offering.aboutGrant && <AboutGrant />}
+
+      <PriceBar fee={offering.fee} summary={offering.closingSummary}>
+        {/* The wrapper keeps the button at its natural width beside the price (a longer label would otherwise wrap); on a phone it spans the row. */}
+        <div className="sm:shrink-0">
+          <OfferingCta label={offering.cta.label} inquiry={offering.cta.inquiry} offeringId={offering.id} />
+        </div>
       </PriceBar>
+      {offering.cta.note && <p className="mt-4 text-sm leading-snug text-[#555555] sm:text-right">{offering.cta.note}</p>}
+
+      {offering.related && (
+        <aside className="mt-14">
+          <p className="text-[1.0625rem] leading-[1.65] text-[#444444]">{offering.related.text}</p>
+          <Link
+            href={offering.related.href}
+            className="mt-1.5 inline-flex items-center gap-2 py-2.5 text-[1.0625rem] font-medium text-[#111111] underline decoration-black/30 underline-offset-4 transition-colors hover:text-[#C8102E] hover:decoration-[#C8102E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+          >
+            {offering.related.label}
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        </aside>
+      )}
     </>
   );
 }
@@ -244,6 +429,7 @@ function PrivateSection({ offering }: { offering: WorkshopOffering }) {
         <PriceBar fee={p.fee}>
           <OfferingCta label={p.cta.label} inquiry={p.cta.inquiry} offeringId={offering.id} option="private_analysis" variant="secondary" />
         </PriceBar>
+        {p.cta.note && <p className="mt-4 text-sm leading-snug text-[#555555] sm:text-right">{p.cta.note}</p>}
       </div>
     </section>
   );

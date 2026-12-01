@@ -216,7 +216,7 @@ test("each graphic also ships at 2x for high-density screens, and the loader pic
 });
 
 test("each slide's alt text names the offer and the price printed on its graphic, and is a description", () => {
-  const printed = { "Staying Relevant": "$799", "Digital Twin Assessment": "$599", "Personal Assessment & Coaching": "$799", "AI Workflow Design & Coaching": "$799" };
+  const printed = { "Staying Relevant": "From $99", "Digital Twin Assessment": "$599", "Personal Assessment & Coaching": "$599", "AI Workflow Design & Coaching": "$799" };
   for (const s of SLIDES) {
     assert.equal(s.price, printed[s.name], `${s.name}: price must equal the one printed on the graphic`);
     assert.ok(s.alt.includes(s.name), `${s.id}: alt names the offer`);

@@ -8,9 +8,22 @@ Four finished banner graphics in a carousel, beside a plain white intro panel on
 
 > bbtx.ai is a Next.js app, so this is built in the repository. Nothing was done in Webflow.
 
-## One thing still open (flagged in `lib/promo/engagements.ts`)
+## Graphics: replaced 2026-12-01 (nothing is open)
 
-1. **Prices on two graphics disagree with the offering pages.** The graphic for **Staying Relevant** prints **$799**, but its page says the workshop is **$99** and the private analysis **$599**. The graphic for **Personal Assessment & Coaching** prints **$799**, but its page says **$599**. The graphics are shown as supplied and the alt text matches what each graphic prints. Those two graphics need re-exporting with the right price, then update `price` and `alt` for the slide. **Do not publish until this is settled.**
+Mel regenerated all four banners (text and text position only; the pictures, colours and button are the same designs). They ship as supplied, **not patched**, and the earlier pixel patch on the Personal Assessment graphic is gone. What each prints, which `lib/promo/engagements.ts` and its test must match:
+
+| Slide | Headline | Name line | Price |
+|---|---|---|---|
+| 1 | "Make your Experience count in an AI-Driven World" | STAYING RELEVANT | **From $99** (the $99 workshop; the page also offers a $599 private analysis) |
+| 2 | "See your organization more clearly" | DIGITAL TWIN ASSESSMENT | $599 |
+| 3 | "A clearer sense of your strengths, focus, and next steps" | PERSONAL ASSESSMENT & COACHING | $599 |
+| 4 | "Put AI to work without losing your judgment" | AI WORKFLOW DESIGN & COACHING | $799 |
+
+No date is printed on slide 1, on purpose: the workshop date (February 18, 2027, 11:00 AM ET) is still unconfirmed with Grant.
+
+**Two small differences from the page copy, left as supplied.** Slide 1's headline is set in title case ("Experience", "AI-Driven World"), while the page tagline is "Make your experience count in an AI-driven world." All four headlines omit the full stop that the page taglines carry. Neither is wrong on a banner, but they are not letter-for-letter the page text.
+
+**Placement is close but not identical.** Measured from the pixels at the popup's 587 px display width, against the Digital Twin graphic: the price-and-button row of slides 1, 3 and 4 sits within 3 px of each other, and the Digital Twin's sits about 15 to 18 px lower; slide 1's button starts about 23 px further right (its price "From $99" is wider); the "BBTx CONSULTING" lockup differs by up to about 50 px because the headlines run 2 or 3 lines. Re-running the banners with the bottom row aligned to one position would remove the movement between slides.
 
 Each slide now links to its offering page (`/offerings/<slug>`, see `docs/offerings/offering-pages.md`). The popup never appears on those pages.
 
@@ -36,14 +49,14 @@ On any running copy of this branch, open any page with `?promo=open` (add `&slid
 
 ## Images
 
-The four PNGs (about 500 KB each, 678 to 679 px wide, 2.1 MB together) now ship as two WebP files each in `public/promo/`, and the browser takes the one that fits its screen:
+The four PNGs (the 2026-12-01 set is about 1.8 to 1.9 MB each, 1372 to 1377 px wide; the earlier set was about 500 KB each at 678 to 679 px) ship as two WebP files each in `public/promo/`, and the browser takes the one that fits its screen:
 
 | File | Size | Used on |
 |---|---|---|
-| `engagement-0N-name.webp` | 51 to 70 KB each (237 KB total), about 679 px wide, WebP quality 92 | Normal-density screens. The graphic is shown at about 615 px wide, a little smaller than the file, so it stays sharp. |
-| `engagement-0N-name@2x.webp` | 103 to 130 KB each (467 KB total), about 1358 px wide, WebP quality 88 | Retina and other high-density screens, and phones. |
+| `engagement-0N-name.webp` | 51 to 70 KB each (235 KB total), 679 px wide, WebP quality 92 with sharp chroma (`cwebp -q 92 -m 6 -sharp_yuv`) | Normal-density screens. The graphic is shown at about 615 px wide, a little smaller than the file, so it stays sharp. |
+| `engagement-0N-name@2x.webp` | 92 to 129 KB each (437 KB total), 1358 px wide, WebP quality 88 with sharp chroma | Retina and other high-density screens, and phones. |
 
-The 1x files measure PSNR 39.8 to 41.8 dB and SSIM 0.987 to 0.989 against the originals; at 2x zoom they are indistinguishable from the PNGs. The 2x files are the original resampled to double size with Lanczos and a light unsharp mask, which keeps the text edges clean (a heavier sharpen was tried and rejected: it leaves halos around the letters). **This is a clean enlargement, not new detail.** No AI upscaler is installed here, and a resample cannot invent detail. For truly sharp graphics, export them from the source at 1600 px wide; the same file names and settings apply.
+**2026-12-01 set:** the new sources are about native 2x (1372 to 1377 px wide), so the 2x files are a 1% Lanczos reduction of the source with no sharpening, and the 1x files are a Lanczos halving. Measured against the same-size Lanczos reduction of each source, the 1x files score PSNR 38.3 to 41.4 dB and the 2x files 41.3 to 43.4 dB. Slide 1's 1x is the lowest (38.3 dB) because the mountain detail is fine; raising its quality to 97 only reaches 38.8 dB, so quality 92 was kept for consistency. **Earlier set:** the 1x files measured PSNR 39.8 to 41.8 dB and SSIM 0.987 to 0.989 against the originals; at 2x zoom they are indistinguishable from the PNGs. The 2x files are the original resampled to double size with Lanczos and a light unsharp mask, which keeps the text edges clean (a heavier sharpen was tried and rejected: it leaves halos around the letters). **This is a clean enlargement, not new detail.** No AI upscaler is installed here, and a resample cannot invent detail. For truly sharp graphics, export them from the source at 1600 px wide; the same file names and settings apply.
 
 They are served as they are (a small custom loader names the right file). Next's image optimizer was tested and left out for these four: it rejects quality 90, and at its default of 75 it re-encodes them to AVIF at 37.6 dB, visibly softer small text.
 

@@ -7,6 +7,8 @@ export type TeamMember = {
   linkedin: string;
   photo: string;
   bio: string[];
+  /** One sentence for small cards, kept in step with the bio. Optional. */
+  summary?: string;
 };
 
 // NOTE: location/email fields marked "TODO" below are placeholders pending
@@ -25,6 +27,8 @@ export const TEAM: Record<"grant" | "kaye" | "mel", TeamMember> = {
       "He explores how AI is shaping people, organizations, and society, and how leaders can respond with clarity.",
       "He wrote Hand on the Shoulder, sharing lessons from his life and career on leadership and personal growth.",
     ],
+    // The same sentence the homepage testimonials panel already uses (Testimonials.tsx), drawn from the bio above.
+    summary: "Grant is a coach, consultant, and author who has spent his career helping leaders navigate complexity with clarity.",
   },
   kaye: {
     slug: "kaye",
