@@ -128,7 +128,7 @@ export function Footer() {
         {/* Nav columns + subscribe */}
         <div className="grid grid-cols-1 gap-14 sm:grid-cols-2 sm:gap-y-16 lg:grid-cols-4 lg:gap-10">
           <FooterLinkGroup heading="Useful Links" links={USEFUL_LINKS} onAction={handleAction} />
-          <FooterLinkGroup heading="Services" links={SERVICES_LINKS} onAction={handleAction} />
+          <FooterLinkGroup heading="Consulting Services" links={SERVICES_LINKS} onAction={handleAction} />
           <FooterLinkGroup heading="Resources" links={RESOURCES_LINKS} onAction={handleAction} />
 
           <div>
@@ -185,7 +185,7 @@ export function Footer() {
                 BBTx Consulting
               </span>
             </a>
-            <span className="text-sm text-[#999999]">Charlottesville, VA, USA</span>
+            <span className="text-sm text-[#666666]">Based in Charlottesville, Virginia</span>
           </div>
           <div className="flex items-center gap-4">
             {SOCIAL_LINKS.map((social) => (

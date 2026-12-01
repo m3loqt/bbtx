@@ -160,6 +160,10 @@ export default function AboutPage() {
             Four decades of watching technology change how leaders lead, and learning what
             actually helps them adapt.
           </p>
+          <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#555555] sm:text-lg">
+            Based in Charlottesville, Virginia, BBTx Consulting works with leaders and organizations on
+            strategy, leadership, and change.
+          </p>
         </div>
       </section>
 

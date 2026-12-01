@@ -13,7 +13,7 @@ const PAGES = {
   "strategy-advisory": { name: "Strategy & Advisory Services", title: "Strategic Planning & Advisory Consulting", slogan: "decision-making" },
   "leadership-development": { name: "Leadership & Team Development", title: "Leadership Development Consulting", slogan: "but the system around them does not" },
   "ai-integration": { name: "AI Integration & Innovation", title: "AI Strategy & Adoption Consulting", slogan: "organizational capability problem AI happens to expose" },
-  "implementation-support": { name: "Implementation & Change Support", title: "Change Management & Implementation Support", slogan: "It fails in the realities of daily work" },
+  "implementation-support": { name: "Implementation & Change Support", title: "Change Management Consulting & Implementation Support", slogan: "It fails in the realities of daily work" },
   "executive-recruitment": { name: "Executive Recruitment Assessment Services", title: "Executive Recruitment Assessment Services", slogan: "executive hiring decisions" },
 };
 const page = (slug) => read(`app/services/${slug}/page.tsx`);
@@ -172,7 +172,9 @@ test("no title, H1 or description advertises work BBTx does not do", () => {
 });
 
 test("accurate terms owned by another page, or too broad for one service, are not a service page's title or H1 target", () => {
-  const text = surfaces(false);
+  // "change management consulting" is a specific term the Implementation service really provides (2026-12-01); only the
+  // generic head term "management consulting" stays barred, so the specific phrase is taken out before checking.
+  const text = surfaces(false).replaceAll("change management consulting", "");
   for (const elsewhere of [
     "executive coaching",           // a real service, owned by /coaching: a service page should not compete for it
     "leadership development programs", // course-catalog intent

@@ -367,7 +367,15 @@ export default function OrganizationalAssessmentPage() {
                 >
                   12-question AI readiness guide
                 </Link>{" "}
-                gives leadership teams a practical place to start.
+                gives leadership teams a practical place to start. For a focused first look, there is also
+                the{" "}
+                <Link
+                  href="/offerings/digital-twin-assessment"
+                  className="font-medium text-[#222222] underline decoration-[#ca3726]/50 underline-offset-4 transition-colors hover:decoration-[#ca3726]"
+                >
+                  Digital Twin Assessment
+                </Link>
+                .
               </p>
             </div>
           </div>

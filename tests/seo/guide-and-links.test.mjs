@@ -85,6 +85,9 @@ const LINK_PLAN = [
   ["app/services/leadership-development/page.tsx", "/services/ai-integration"],
   ["app/services/ai-integration/page.tsx", "/services/organizational-assessment"],
   ["app/services/organizational-assessment/page.tsx", "/resources/ai-readiness-assessment"],
+  // The broad services point to their focused entry points (2026-12-01).
+  ["app/services/organizational-assessment/page.tsx", "/offerings/digital-twin-assessment"],
+  ["app/services/ai-integration/page.tsx", "/offerings/ai-workflow-design-coaching"],
   ["app/services/strategy-advisory/page.tsx", "/services/ai-integration"],
   ["app/services/implementation-support/page.tsx", "/services/ai-integration"],
   ["app/resources/ai-readiness-assessment/page.tsx", "/services/organizational-assessment"],
@@ -106,6 +109,12 @@ test("every internal link in the touched pages resolves to a real route", () => 
     const hrefs = [...read(file).matchAll(/href[:=]\s*[{]?"(\/[a-z0-9\-\/]*)"/g)].map((m) => m[1]);
     for (const href of hrefs) {
       if (href === "/") continue;
+      // The four focused engagements are one dynamic route, /offerings/[slug]; the slug must be a real offering.
+      const offering = href.match(/^\/offerings\/([a-z0-9-]+)$/);
+      if (offering) {
+        assert.ok(existsSync("app/offerings/[slug]/page.tsx") && read("lib/offerings/offerings.ts").includes(`slug: "${offering[1]}"`), `${file} links to ${href}, which is not an offering`);
+        continue;
+      }
       assert.ok(existsSync(`app${href}/page.tsx`), `${file} links to ${href}, which has no page`);
     }
   }

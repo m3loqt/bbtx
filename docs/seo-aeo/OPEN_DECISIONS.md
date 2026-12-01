@@ -26,6 +26,17 @@ This resolves the report's central strategic question (report pp. 2, 20, 33). It
 - **Evidence:** OpenSEO US keyword metrics pulled 2026-11-25 (estimates; a low difficulty score does not mean easy) and the 2026-11-20 keyword map in the project notes.
 - **Tasks affected:** SER-001 (below). Does not change DEC-001; the approved position statement still governs.
 
+## DEC-003 — Nav label "Consulting Services", About title, and what the OpenSEO report did not change
+
+**Status: APPROVED by Mel, 2026-12-01** (selective SEO batch; see `docs/seo/batch-7-consulting-services-and-location.md`).
+
+- The main navigation item and the footer column heading read **"Consulting Services"** (separating consulting from the Coaching link). The `/services` URL, the hub H1 "Organizational Consulting Services", breadcrumbs, schema names and every other title are unchanged.
+- The About title is **"About BBTx Consulting"**. About copy and metadata must **not imply BBTx was founded in 1981** unless that is verified; "since 1981" was removed from the About description.
+- The Implementation & Change Support title may carry "change management consulting" (a service BBTx provides). The DEC-002 bar on the generic head term "management consulting" stands; its guard test now ignores only the specific phrase.
+- **DEC-002 is retained, not amended:** AI Integration & Innovation keeps the SEO title "AI Strategy & Adoption Consulting".
+- Held until Grant confirms: the Digital Twin vs. Organizational Assessment scope-comparison FAQ; a Leadership Development link to Personal Assessment & Coaching (its relationship to individual coaching is open).
+- The "100+ organizations served" claim stays unverified and is **not** changed by this batch (OPEN-001 / H-005).
+
 ## OPEN-001 — Exact "100+ organizations" claim wording and evidence (H-005)
 
 **Scope corrected 2026-07-31** — this claim is live in far more places than originally logged here. Full current count, confirmed by repo-wide search:

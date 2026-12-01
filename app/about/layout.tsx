@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: { absolute: "About BBTx Consulting" },
   description:
-    "Learn about BBTx, the team behind our AI consulting practice, and our story of helping leaders navigate transformational technology since 1981.",
+    "BBTx Consulting is a Charlottesville, Virginia consulting practice led by Dr. Grant Tate. Learn about our team and how we help leaders navigate change.",
   openGraph: {
     title: "About BBTx | Our Story, Team, and Values",
     description:

@@ -40,16 +40,18 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 // Services and Resources are disclosure buttons (click / Enter / Space), not
 // links — their parent pages are reachable from the "All …" link inside each
 // panel. Coaching and About are plain links.
-const navLinks: { label: string; hasDropdown: boolean; href?: string }[] = [
-  { label: "Services", hasDropdown: true },
+// `label` is the key the menus are looked up by (DROPDOWNS, MENU_META); `display` is what people read. "Services" is shown as
+// "Consulting Services" to tell it apart from the separate Coaching link. The URL and the service taxonomy do not change.
+const navLinks: { label: string; display?: string; hasDropdown: boolean; href?: string }[] = [
+  { label: "Services", display: "Consulting Services", hasDropdown: true },
   { label: "Coaching", hasDropdown: false, href: "/coaching" },
   { label: "Resources", hasDropdown: true },
   { label: "About", hasDropdown: false, href: "/about" },
 ];
 
-const MOBILE_NAV_LINKS = [
+const MOBILE_NAV_LINKS: { label: string; display?: string; hasDropdown?: boolean; href?: string }[] = [
   { label: "Home", href: "/" },
-  { label: "Services", hasDropdown: true },
+  { label: "Services", display: "Consulting Services", hasDropdown: true },
   { label: "Coaching", href: "/coaching" },
   { label: "About", href: "/about" },
   { label: "Resources", hasDropdown: true },
@@ -651,7 +653,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                 overHero ? "absolute left-1/2 -translate-x-1/2 xl:gap-8" : ""
               }`}
             >
-              {navLinks.map(({ label, hasDropdown, href }) => {
+              {navLinks.map(({ label, display, hasDropdown, href }) => {
                 const triggerClass = `relative flex items-center gap-1 rounded-sm text-[15px] font-normal focus-visible:outline-2 focus-visible:outline-offset-4 ${triggerFocusRing}`;
                 const labelEl = (
                   <motion.span
@@ -661,7 +663,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                     transition={{ ...NAV_TRANSITION, color: PAINT }}
                     className="transition-colors hover:!text-[#555]"
                   >
-                    {label}
+                    {display ?? label}
                   </motion.span>
                 );
 
@@ -799,7 +801,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                           aria-expanded={isExpanded}
                           className="flex w-full items-center justify-between py-1 text-left text-4xl font-normal tracking-tight text-white"
                         >
-                          {link.label}
+                          {link.display ?? link.label}
                           <ChevronDown
                             className={`h-6 w-6 shrink-0 text-white/50 transition-transform ${isExpanded ? "rotate-180" : ""}`}
                           />

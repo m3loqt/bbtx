@@ -313,6 +313,16 @@ export default function AiIntegrationPage() {
                   </div>
                 ))}
               </div>
+              <p className="mt-6 text-sm leading-relaxed text-[#555555] sm:text-[15px]">
+                For an individual professional,{" "}
+                <Link
+                  href="/offerings/ai-workflow-design-coaching"
+                  className="font-medium text-[#222222] underline decoration-[#ca3726]/50 underline-offset-4 transition-colors hover:decoration-[#ca3726]"
+                >
+                  AI Workflow Design &amp; Coaching
+                </Link>{" "}
+                focuses on improving one existing workflow.
+              </p>
             </div>
           </div>
         </div>

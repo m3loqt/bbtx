@@ -3,11 +3,11 @@ import { JsonLd } from "@/app/components/JsonLd";
 import { breadcrumbList } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: "Change Management & Implementation Support | BBTx",
+  title: "Change Management Consulting & Implementation Support | BBTx",
   description:
     "Change management and implementation support from BBTx: helping leaders move from planning to sustained execution, with accountability and reinforcement.",
   openGraph: {
-    title: "Change Management & Implementation Support | BBTx",
+    title: "Change Management Consulting & Implementation Support | BBTx",
     description:
       "Turn strategic intentions into action, accountability, and lasting results.",
     url: "https://www.bbtx.ai/services/implementation-support",

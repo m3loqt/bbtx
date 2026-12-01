@@ -32,3 +32,17 @@ Every open, Grant-only question from this project in one place, so he only gets 
 | paradigmassociates.us BRG/Connecticut lines | Unblocked to correct, not yet actioned (low urgency) |
 | GBP-002 remaining items | Deferred at Mel's request — not blocked, paused |
 | AUT-002 (Grant's authority page build) | Facts mostly unblocked (#1, #2, #6); still needs #7 (Role Map) and the actual page work |
+
+## 2026-12-01 additions (SEO Batch 7)
+
+Only Grant (or Mel, relaying him) can settle these. Nothing here blocks the code, which is on the development branch and unpublished.
+
+| # | Question | Where it shows | Status |
+|---|---|---|---|
+| A | **"100+ organizations served"**: what is the true, documentable count and wording? | Still live on the homepage meta description, the hero, the results line, the nav Resources description, whitepapers, resources, the Services hub and Implementation page (OPEN-001, 9 files). **Not changed in this batch.** | **Unverified. Keep on this list.** |
+| B | The About sentence "Based in Charlottesville, Virginia, BBTx Consulting works with leaders and organizations on strategy, leadership, and change." Is that how Grant wants BBTx described? | `/about` hero | New wording, awaiting Grant |
+| C | "Four decades of watching technology change how leaders lead" (About hero, existing) and "we have spent decades… across IBM, Bridgewater Innovation Group" (About social description, existing): do they describe **Grant's career** (not BBTx's age)? When was BBTx itself founded? | `/about` | Unconfirmed. "Since 1981" was removed from the About description so nothing implies BBTx dates from then |
+| D | The AI Workflow and Digital Twin search descriptions repeat each page's scope (two sessions, a written summary). | `/offerings/ai-workflow-design-coaching`, `/offerings/digital-twin-assessment` metadata | Confirmed only when the offering checklists are (`docs/offerings/*-grant-review.md`) |
+| E | Should the Digital Twin page say how it differs from a full organizational assessment? | Held FAQ (not on the page) | Waiting on Grant |
+| F | Should the Leadership Development page point to Personal Assessment & Coaching, given the existing individual coaching service? | Held link (not on the page) | Waiting on Grant |
+
