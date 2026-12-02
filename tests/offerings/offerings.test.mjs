@@ -42,7 +42,7 @@ test("prices are the ones in the copy", () => {
   assert.equal(dt.fee.amount, "$599");
   assert.equal(personal.fee.amount, "$599");
   assert.equal(ai.fee.amount, "$799");
-  assert.deepEqual(relevant.workshop.fee, { label: "Workshop Fee", amount: "$99", note: "per person" });
+  assert.deepEqual(relevant.workshop.fee, { label: "Workshop Fee", amount: "$99", note: "per participant" });
   assert.deepEqual(relevant.private.fee, { label: "Private Engagement", amount: "$599" });
   assert.equal(relevant.layout, "workshop");
 });
@@ -173,9 +173,9 @@ test("the engagements popup links to these pages and stays off them", () => {
 });
 
 // --- FAQs -------------------------------------------------------------------------------------------
-test("each offering has its FAQs (Digital Twin and Personal have eight; AI Workflow and Staying Relevant their five existing ones plus one), with no notes about the copy in them", () => {
+test("each offering has its FAQs (Digital Twin and Personal eight, AI Workflow six, Staying Relevant seven), with no notes about the copy in them", () => {
   for (const o of OFFERINGS) {
-    const expected = { "digital-twin-assessment": 8, "personal-assessment-coaching": 8, "ai-workflow-design-coaching": 6, "staying-relevant": 6 }[o.slug] ?? 5;
+    const expected = { "digital-twin-assessment": 8, "personal-assessment-coaching": 8, "ai-workflow-design-coaching": 6, "staying-relevant": 7 }[o.slug] ?? 5;
     assert.equal(o.faqs.length, expected, o.slug);
     assert.equal(new Set(o.faqs.map((f) => f.question)).size, expected, `${o.slug}: duplicate question`);
     for (const f of o.faqs) {
@@ -208,9 +208,9 @@ test("a price named in an FAQ is one of the prices on that page", () => {
   // The scope the FAQs describe matches the page: two sessions, and the lengths on the copy.
   const [dt, personal, ai, relevant] = OFFERINGS;
   assert.match(dt.faqs.find((f) => /What do we receive/.test(f.question)).answer, /two private, 60-minute sessions/);
-  assert.match(personal.faqs.find((f) => /coaching sessions/.test(f.question)).answer, /two private sessions/);
+  assert.match(personal.faqs.find((f) => /coaching sessions/.test(f.question)).answer, /two private, 60-minute sessions with a certified assessment specialist/);
   assert.match(ai.faqs[4].answer, /two private, 60-minute working sessions/);
-  assert.match(relevant.faqs[4].answer, /two private, 90-minute sessions/);
+  assert.match(relevant.faqs.find((f) => /difference between the \$99 workshop/.test(f.question)).answer, /two private, 90-minute sessions/);
 });
 
 test("the homepage FAQ component is reused and is the last section of the page body (only the optional closing call-to-action may follow it), with matching structured data", () => {
@@ -282,7 +282,8 @@ const DT = () => getOffering("digital-twin-assessment");
 test("Digital Twin: price, scope and the request button sit in a strip right under the hero, with the agreed note", () => {
   const dt = DT();
   assert.equal(dt.layout, "standard");
-  assert.equal(dt.offerSummary, "Two private, 60-minute working sessions and a written summary of findings.");
+  // The outcome the client takes away sits next to the price: an initial Digital Twin by the end of the second session (Mel, 2026-12-02).
+  assert.equal(dt.offerSummary, "Two private, 60-minute sessions. By the end of the second, you can have an initial Digital Twin of your own organization.");
   assert.equal(dt.cta.label, "Request the Assessment");
   assert.equal(dt.cta.note, "Tell us what you’d like to explore. We’ll get back to you to discuss the next steps.");
   assert.equal(dt.cta.inquiry, "Digital Twin Assessment", "never Organizational Assessment & Analysis or General Inquiry");
@@ -304,19 +305,27 @@ test("Digital Twin: who it helps, what is included, a three-step process, the pr
   assert.equal(dt.fit.heading, "Is This the Right Starting Point?");
   assert.equal(dt.fit.items.length, 3);
   assert.ok(!("includedHeading" in dt), "the section uses the page's own \"What's Included\" heading, like the other pages");
-  assert.equal(dt.included.length, 5);
+  assert.equal(dt.included.length, 7);
   assert.match(dt.included.join("\n"), /Two private, 60-minute working sessions/);
-  assert.match(dt.included.join("\n"), /written summary of our findings/);
+  assert.match(dt.included.join("\n"), /Your own initial Digital Twin, which you can have by the end of the second session/);
+  assert.match(dt.included.join("\n"), /Findings that Dr\. Grant Tate personally reviews and finalizes before we share them with you/);
+  // EXISTING commitment, preserved pending Grant: the page (and the original page) already promised a written summary. It is kept
+  // word for word and is NOT presented as a second, separate deliverable anywhere new.
+  assert.match(dt.included.join("\n"), /A written summary of our findings, including what the evidence supports and what still needs to be verified/);
   assert.equal(dt.steps.length, 3);
   assert.ok(!("how" in dt), "the steps replace the paragraphs; no unused copy is left behind");
-  // Step 02 keeps its heading and has the approved description; the other two steps are unchanged.
+  // The three headings are unchanged. Step 01 is unchanged. Step 02 keeps Mel's earlier approved wording and adds that the
+  // information is used to build the initial Digital Twin; step 03 carries the confirmed outcome and Grant's review (2026-12-02).
   assert.deepEqual(dt.steps.map((x) => x.title), ["Start with your question", "Review the information", "Talk through what it suggests"]);
   assert.equal(
     dt.steps[1].text,
-    "We review the information you share through our Digital Twin framework, looking for important patterns and connections. We focus on the areas most relevant to your question.",
+    "We review the information you share through our Digital Twin framework, looking for important patterns and connections, and use it to build your initial Digital Twin. We focus on the areas most relevant to your question.",
   );
   assert.equal(dt.steps[0].text, "We begin with a conversation about your organization and what you’d most like to understand.");
-  assert.equal(dt.steps[2].text, "We discuss what the patterns suggest and where to focus next, and you receive the written summary.");
+  assert.equal(
+    dt.steps[2].text,
+    "By the end of the second session, you can have your own initial Digital Twin. We talk through what it suggests and where to focus next. Dr. Grant Tate personally reviews and finalizes the findings before we share them with you, and you receive the written summary.",
+  );
   assert.doesNotMatch(read(PAGE), /function Approach|id="approach/, "no standalone approach section");
   const page = read(PAGE);
   const body = page.slice(page.indexOf("function StandardBody"), page.indexOf("function WorkshopBody"));
@@ -331,11 +340,18 @@ test("Digital Twin: who it helps, what is included, a three-step process, the pr
   assert.doesNotMatch(body, /<aside className="[^"]*border/);
 });
 
-test("Digital Twin: the opening is the first two existing paragraphs, and the key-customer option is said once in the body", () => {
+test("Digital Twin: the opening is Mel's direction joined with the paragraph that said the same thing, then the existing hook; the key-customer option is said once in the body", () => {
   const dt = DT();
+  // Two paragraphs, not three: "Over two 60-minute sessions... build an initial Digital Twin" and "Using our Digital Twin approach, we'll examine how the
+  // important parts fit together..." both said what the sessions do, so they are one sentence with the strongest detail of each (2026-12-02).
   assert.equal(dt.intro.length, 2);
-  assert.match(dt.intro[0], /the cause isn’t always where the problem shows up/);
-  assert.match(dt.intro[1], /Using our Digital Twin approach, we’ll examine how the important parts of your organization fit together/);
+  assert.equal(
+    dt.intro[0],
+    "Bring us one question you’ve been trying to answer about your organization. Over two 60-minute sessions, we’ll work with you to build an initial Digital Twin and use it to explore that question, looking at how the important parts of your organization fit together, where things may be getting in the way, and what deserves a closer look.",
+  );
+  assert.match(dt.intro[1], /the cause isn’t always where the problem shows up/);
+  assert.equal((dt.intro.join(" ").match(/60-minute/g) ?? []).length, 1, "the session format is said once in the opening");
+  assert.equal((dt.intro.join(" ").match(/fit together/g) ?? []).length, 1, "what the Digital Twin looks at is said once in the opening");
   assert.ok(!/key customer/i.test(dt.intro.join(" ")), "the key-customer option is a situation below and an FAQ, not a third opening paragraph");
   assert.equal(dt.fit.items.filter((i) => /key customer/i.test(i)).length, 1);
 });
@@ -349,12 +365,21 @@ test("Digital Twin: new wording promises nothing that is not established, and do
   ].join("\n");
   // No response time, turnaround, guarantee, refund, location, certification, testimonial or case study: none is established.
   assert.doesNotMatch(fresh, /within \d|business days?|turnaround|\bweeks?\b|\bhours?\b|guarantee|refund|money-back|zoom|in person|virtual\b|\bNDA\b|certified|SOC ?2|ISO ?27001|HIPAA|GDPR|encrypt|testimonial|case stud|\d+\+? (years|organizations)/i);
-  assert.ok(!/Grant|Dr\./.test(fresh), "no claim about who leads the sessions");
+  // Dr. Grant Tate is named only for the confirmed review ("personally reviews and finalizes the findings before we share them").
+  // Nothing says he leads, runs or attends the sessions.
+  for (const m of fresh.matchAll(/Dr\. Grant Tate[^.]*\./g)) assert.match(m[0], /personally reviews and finalizes/, "Grant is named only for the review");
+  assert.doesNotMatch(fresh, /Grant (leads|runs|conducts|facilitates|attends|will (lead|run|conduct|join))|led by|your advisor/i);
+  // The initial Digital Twin is never presented as a finished or continuously maintained system, and never as a second written deliverable.
+  assert.doesNotMatch(fresh, /(final|complete|full|ongoing|live) Digital Twin(?! system)|written (assessment|report|plan)/i);
   assert.ok(!fresh.includes("'") && !fresh.includes("→") && !fresh.includes("->"));
   // Payment wording was retired from the button note.
   assert.doesNotMatch(dt.cta.note, /payment|commitment/i);
   // It repeats the page's own price, and nothing else.
   for (const price of fresh.match(/\$\d+/g) ?? []) assert.equal(price, dt.fee.amount);
+  // The Snapshot is compared by its full name, with no price and no "complimentary", until it is clear who qualifies for complimentary access (Mel, 2026-12-02).
+  const snapshotFaq = dt.faqs.find((f) => /Digital Twin Snapshot\?$/.test(f.question)).answer;
+  assert.match(snapshotFaq, /^The Digital Twin Snapshot gives you an initial perspective/);
+  assert.doesNotMatch(allText(dt), /complimentary|no cost|at no charge|\$0\b/i);
   // "free" waits. Checked 2026-12-01: production still shows the Snapshot in event mode ("a complimentary resource for
   // participants in today's event", a 30-analysis cap, one run per browser). Turn NEXT_PUBLIC_EVENT_MODE off and
   // redeploy, re-check the live page, and only then may this page say "free".
@@ -415,8 +440,8 @@ test("Personal: the strip, the closing row and both buttons use the agreed words
   const pa = PA();
   assert.equal(pa.layout, "standard");
   assert.equal(pa.fee.amount, "$599");
-  assert.equal(pa.offerSummary, "Two private coaching sessions, professional assessments, and a written development summary.");
-  assert.equal(pa.closingSummary, "Professional assessments, private coaching, and a written development summary.");
+  assert.equal(pa.offerSummary, "Professional assessments, two private 60-minute coaching sessions with a certified assessment specialist, and a summary of your results with practical next steps.");
+  assert.equal(pa.closingSummary, "Professional assessments, two private 60-minute coaching sessions, and a summary of your results with practical next steps.");
   assert.equal(pa.cta.label, "Request Assessment & Coaching");
   assert.equal(pa.cta.note, "Tell us what you’d like to explore. We’ll get back to you to discuss the next steps.");
   assert.equal(pa.cta.inquiry, "Personal Assessment & Coaching", "never Digital Twin Assessment or another service");
@@ -428,15 +453,29 @@ test("Personal: the strip, the closing row and both buttons use the agreed words
 
 test("Personal: the sections follow the brief, in order, on the same page template as Digital Twin", () => {
   const pa = PA();
+  // Two paragraphs (2026-12-02): the existing hook now ends with "An outside perspective can help."; the second says what is assessed and what
+  // the sessions do. The assessments and the sessions are one paragraph, not two, and the session format is said once.
   assert.equal(pa.intro.length, 2);
   assert.match(pa.intro[0], /^Most of us have a reasonable idea of what we’re good at\./);
+  assert.match(pa.intro[0], /An outside perspective can help\.$/);
+  assert.match(pa.intro[1], /^We use professional assessments to look at four areas: how you tend to work with others, what motivates you, how you make judgments, and the professional skills you’ve developed\. /);
+  assert.match(pa.intro[1], /You’ll have two private coaching sessions with a certified assessment specialist\. In each 60-minute conversation, we’ll connect your results to real situations at work and help you choose what you’d like to develop next\.$/);
+  assert.equal((pa.intro.join(" ").match(/60-minute/g) ?? []).length, 1, "the session format is said once in the opening");
   assert.equal(pa.fit.heading, "Is This Right for You?");
   assert.equal(pa.fit.items.length, 4);
   assert.ok(pa.fit.items.every((i) => i.title && i.text), "each situation is a short title with one sentence");
-  assert.equal(pa.included.length, 4);
+  // Five lines. The written development summary and the personal development plan are ONE buyer-facing line (Mel, 2026-12-02); the optional follow-up
+  // outline stays separate, with further sessions booked separately.
+  assert.equal(pa.included.length, 5);
   assert.deepEqual(pa.included.map((i) => i.title), [
-    "DISC and 12 Driving Forces assessments", "A guided workbook and preparation process", "Two private coaching sessions", "An individual development summary",
+    "Professional assessments in four areas", "A guided workbook and preparation process",
+    "Two private, 60-minute coaching sessions with a certified assessment specialist",
+    "A summary of your assessment results and practical next steps you can follow on your own",
+    "An outline of what follow-up coaching could look like",
   ]);
+  assert.doesNotMatch(allText(pa), /development summary|personal development plan/i, "one name for the deliverable, not two");
+  assert.match(pa.included[4].text, /Additional coaching sessions are optional and booked separately\./);
+  assert.match(pa.faqs.find((f) => /What will I receive/.test(f.question)).answer, /Additional coaching sessions are optional and booked separately\./);
   assert.match(pa.includedNote, /^Our goal isn’t to tell you who you are based on a set of scores\./);
   assert.equal(pa.steps.length, 4);
   assert.deepEqual(pa.steps.map((s) => s.title), ["Begin with your goals", "Complete your guided preparation", "Review the findings together", "Turn insight into action"]);
@@ -449,9 +488,9 @@ test("Personal: the sections follow the brief, in order, on the same page templa
     "What role does the BBTx AI Guide play?", "What happens during the coaching sessions?", "What will I receive from the engagement?",
     "Who sees my assessment results?", "What happens after I request the engagement?",
   ]);
-  // hero, tagline and metadata are untouched
+  // The hero and tagline are untouched; the description repeats the confirmed scope (60-minute sessions, a certified specialist, the plan).
   assert.equal(pa.tagline, "A clearer sense of your strengths, focus, and next steps.");
-  assert.match(pa.metaDescription, /^Selected personal assessments, two private coaching sessions and written recommendations/);
+  assert.equal(pa.metaDescription, "Professional assessments, two private 60-minute coaching sessions with a certified assessment specialist, and practical next steps. $599.");
   assert.equal(pa.hero.image, "/offerings/personal-assessment-coaching.webp");
 });
 
@@ -464,12 +503,23 @@ test("Personal: the AI Guide is only ever described as intended, and nothing una
   const guideFaq = pa.faqs.find((f) => /AI Guide/.test(f.question)).answer;
   assert.match(guideFaq, /is intended to support/);
   assert.match(guideFaq, /is meant to help organize/);
-  assert.match(guideFaq, /does not replace the professional assessments/);
+  assert.match(guideFaq, /does not replace the professional assessments or your coaching sessions/);
+  // Whether the Guide receives the actual assessment results is unconfirmed: it only ever organizes the client's own reflections.
+  assert.doesNotMatch(copy, /Guide[^.]*(receives?|reads?|analy[sz]es?|interprets?|sees?)[^.]*(results|scores|profile|findings)/i);
   assert.doesNotMatch(copy, /already available|now available|is available|is live|launched|automatically|integrat|API\b/i);
-  // Not an independent psychometric product: no validated, licensed, official, clinical or diagnostic claims.
-  assert.doesNotMatch(copy, /validated|licensed|certified|official (report|score)|psychometric|clinical|diagnos|personality-testing/i);
-  // Unapproved specifics stay out: no session length, no fee-inclusion, no turnaround, no privacy or data guarantees.
-  assert.doesNotMatch(copy, /60[- ]minute|within \d|business days?|turnaround|\bweeks?\b|\bhours?\b|fees? (are|is) included|encrypt|retention|retain|delet|GDPR|HIPAA|SOC ?2|confidentiality|guarantee/i);
+  // Not an independent psychometric product: no validated, licensed, official, clinical or diagnostic claims. The only use of
+  // "certified" is the confirmed one, "a certified assessment specialist".
+  assert.doesNotMatch(copy, /validated|licensed|official (report|score)|psychometric|clinical|diagnos|personality-testing/i);
+  assert.doesNotMatch(copy.replaceAll("certified assessment specialist", ""), /certified|certification/i);
+  // Unapproved specifics stay out: no turnaround, no fee-inclusion or licensing claim, no privacy or data guarantees. (The 60-minute
+  // sessions are confirmed as of 2026-12-02.)
+  assert.doesNotMatch(copy, /within \d|business days?|turnaround|\bweeks?\b|\bhours?\b|fees? (are|is) included|licen[sc]|encrypt|retention|retain|delet|GDPR|HIPAA|SOC ?2|confidentiality|guarantee/i);
+  // The meeting did not say who leads the sessions or signs off on a summary: Grant is not named in the copy, and no four-report promise.
+  assert.doesNotMatch(copy, /Grant|Dr\./, "no claim that Grant leads a session or signs off on a summary");
+  assert.doesNotMatch(copy, /four (separate )?(reports?|assessments?|profiles?)/i, "four reports are not promised");
+  assert.doesNotMatch(copy, /\bTTI\b|\bDNA\b/, "the likely fourth instrument is not named until Grant confirms it");
+  // The three instruments Grant identified may be named; the likely fourth (unconfirmed) is not.
+  assert.match(copy, /Acumen Capacity Index/);
   // The brief's wording rules: no motivational or AI-hype phrases.
   assert.doesNotMatch(copy, /unlock|full potential|transform|discover the leader|revolution|harness|data-driven|game-chang/i);
   // No approval notes or editor flags on the client-facing page.
@@ -493,63 +543,70 @@ test("AI Workflow: the strip, the closing row and both buttons use the agreed wo
   const aw = AW();
   assert.equal(aw.layout, "standard");
   assert.equal(aw.fee.amount, "$799");
-  assert.equal(aw.offerSummary, "Two private, 60-minute working sessions and a written action plan.");
-  assert.equal(aw.closingSummary, "One workflow, two working sessions, and a written action plan.");
-  assert.equal(aw.cta.label, "Request Workflow Design", "not the generic 'Get Started'");
+  assert.equal(aw.offerSummary, "Two private, 60-minute working sessions on your whole job, and where AI can help you use your strengths.");
+  assert.equal(aw.closingSummary, "Two private, 60-minute working sessions on your responsibilities, your strengths, and where AI can help.");
+  assert.equal(aw.cta.label, "Request Workflow Design", "the closing button keeps its label; not the generic 'Get Started'");
   assert.equal(aw.cta.note, "Tell us what you’d like to explore. We’ll get back to you to discuss the next steps.");
   assert.equal(aw.cta.inquiry, "AI Workflow Design & Coaching", "never another service or General Inquiry");
   const text = allText(aw);
   for (const line of [aw.offerSummary, aw.closingSummary, aw.cta.note, aw.includedNote]) assert.ok(text.includes(line), "the page text covers every shown line");
+  // A visible "Talk to us" button sits in the strip next to the price and the opening (Mel, 2026-12-02). It is the same inquiry as the
+  // closing button, so the contact form opens with this engagement selected, and it reports placement "top".
+  assert.equal(aw.cta.topLabel, "Talk to us");
+  const page = read(PAGE);
+  assert.match(page, /label=\{offering\.cta\.topLabel \?\? offering\.cta\.label\} inquiry=\{offering\.cta\.inquiry\} offeringId=\{offering\.id\} placement="top"/);
+  // No other offering renames its top button.
+  for (const o of OFFERINGS) if (o.slug !== "ai-workflow-design-coaching" && o.layout === "standard") assert.ok(!("topLabel" in o.cta), `${o.slug} keeps one label`);
 });
 
-test("AI Workflow: the sections follow the plan; no fit list, no red band, no upsell, and the structure is unchanged", () => {
+test("AI Workflow: the page is about the client's whole job; the sections, FAQs and checks follow Mel's 2026-12-02 brief", () => {
   const aw = AW();
-  // Opening: three short paragraphs, from the editorial direction (one process, start to finish, judgment stays involved).
-  assert.equal(aw.intro.length, 3, "no more paragraphs than the direction");
-  assert.match(aw.intro[0], /^Maybe you’ve already tried using AI to prepare reports, organize information, or develop ideas\. Some of it helps, but you’re still figuring out how to fit it into the way you actually work\.$/);
-  assert.match(aw.intro[1], /^We’ll focus on one process you already rely on and look at it from start to finish\./);
-  assert.match(aw.intro[1], /where your own experience and judgment need to stay involved\.$/);
-  assert.equal(aw.intro[2], "The goal is a practical way of working that you can test and improve.");
-  // What's Included: the four established parts, each with one sentence on what it contributes.
-  assert.deepEqual(aw.included.map((i) => i.title), [
+  // Opening: Mel's suggested paragraph, then one short paragraph saying nobody has to arrive with a process already chosen.
+  assert.equal(aw.intro.length, 2);
+  assert.equal(
+    aw.intro[0],
+    "What do people come to you for at work? In two private, 60-minute working sessions, we’ll look at your responsibilities, identify the strengths you bring to the job, and explore where AI could help you use those strengths more effectively.",
+  );
+  assert.match(aw.intro[1], /^You don’t need to arrive with a process already picked out for AI\./);
+  // What's Included: the four lines from the brief (the third is explicitly about a distinctive human skill), then the previously published
+  // written action plan, restored as one short line pending Grant's decision (Mel, 2026-12-02).
+  assert.deepEqual(aw.included, [
     "Two private, 60-minute working sessions",
-    "A review of one existing workflow",
-    "An AI-assisted approach designed around your work",
-    "A practical written action plan",
+    "A review of your responsibilities, how you spend your time, and where you could use more support",
+    "Help identifying the distinctive human skill people rely on you for, such as spotting a risk others miss, earning a client’s trust, or making a difficult judgment",
+    "Guidance on where AI could help and which decisions you’ll want to handle personally",
+    "A written action plan for applying what we discuss to your work",
   ]);
-  assert.ok(aw.included.every((i) => i.text.startsWith("We ") && i.text.endsWith(".")), "each line is one 'We ...' sentence");
-  assert.match(aw.included[1].text, /which steps depend on your judgment or expertise/);
-  assert.match(aw.included[2].text, /where introducing AI may not be worthwhile/);
-  assert.match(aw.included[3].text, /how to evaluate whether the change helps/);
+  assert.match(aw.faqs[4].answer, /and provide a written action plan for applying what we discuss to your work\./, "the FAQ on what is included agrees with the list");
   assert.equal(aw.includedNote, "This is a workflow design and coaching engagement, not a custom software development project.");
   assert.match(aw.faqs[4].answer, /not a general AI course or a custom software development project\.$/, "and the price FAQ says it too");
-  // Steps: the same four numerals, in the agreed logic.
+  // How It Works: three steps, from the brief.
   assert.ok(!("how" in aw));
-  assert.deepEqual(aw.steps.map((s) => s.title), ["Understand the work", "Decide where AI belongs", "Design a practical approach", "Leave with a plan to test"]);
-  assert.match(aw.steps[0].text, /^We’ll start with the workflow you actually use, the outcome you need from it, and what currently makes it difficult\.$/);
-  assert.match(aw.steps[3].text, /^We’ll bring the recommendations together in a written plan you can use to try the approach, see whether it helps, and refine it\.$/);
-  // The checking line is in step 2 and still in its FAQ.
-  const checking = /AI-generated work needs to be checked rather than accepted at face value/;
-  assert.match(aw.steps[1].text, checking);
-  assert.match(aw.faqs[3].answer, checking);
-  // The distinction from AI training sits in the FAQs on experience, workflows and what the price includes, not in a new section.
-  assert.match(aw.faqs[1].answer, /This isn’t a course in AI tools\. We work on one workflow, using the tools that suit it\./);
+  assert.deepEqual(aw.steps.map((s) => s.title), ["Walk us through a typical workday", "Talk through one real situation", "Find a practical place to use AI"]);
+  assert.equal(aw.steps[0].text, "What are you responsible for? Who depends on you? What gets in the way?");
+  assert.equal(aw.steps[1].text, "We’ll talk through one real situation where your knowledge or judgment made a difference.");
+  assert.match(aw.steps[2].text, /^We’ll identify a practical place to use AI and what you would want to review yourself\. For example, AI could prepare a first draft of a client update while you decide what the client needs to hear\.$/);
+  // Whole-job framing is carried into the FAQs: no FAQ is about "one workflow" any more, and none asks for a process in advance.
+  assert.deepEqual(aw.faqs.map((f) => f.question), [
+    "How can AI help improve the way I work?", "Do I need experience using AI tools?", "Do I need to arrive with a process in mind?",
+    "Will AI replace the way I currently work?", "What is included in the $799 engagement?", "What happens after I request the engagement?",
+  ]);
+  const everything = allText({ ...aw, hero: undefined });
+  assert.doesNotMatch(everything, /one (existing )?(workflow|process)|one piece of work|we work on one|whole workflow|the workflow you/i);
+  // The checking line stays in the FAQ on replacing the way you work.
+  assert.match(aw.faqs[3].answer, /AI-generated work needs to be checked rather than accepted at face value/);
+  // The distinction from AI training sits in the FAQs, not in a new section.
+  assert.match(aw.faqs[1].answer, /This isn’t a course in AI tools\./);
   assert.match(aw.faqs[2].answer, /We don’t hand over a collection of prompts or take on an organization-wide AI program\./);
   // No new sections beyond the approved structure.
   assert.equal(aw.aboutGrant, true);
   for (const k of ["fit", "closing", "related"]) assert.ok(!(k in aw), `AI Workflow must not have ${k}`);
-  // Hero, tagline, price, button and metadata are untouched.
+  // The hero, tagline, price and closing button label are untouched; the description repeats the new scope.
   assert.equal(aw.tagline, "Put AI to work without losing your judgment.");
-  assert.equal(aw.metaDescription, "AI workflow design and coaching for professionals. Examine one existing process, decide where AI helps, and leave with a plan to test. Two sessions, $799.");
+  assert.equal(aw.metaDescription, "AI workflow design and coaching for professionals. In two private sessions, look at your whole job and where AI can help you use your strengths. $799.");
   assert.equal(aw.hero.image, "/offerings/ai-workflow-design-coaching.webp");
   assert.equal(aw.fee.amount, "$799");
   assert.equal(aw.cta.label, "Request Workflow Design");
-  assert.equal(aw.offerSummary, "Two private, 60-minute working sessions and a written action plan.");
-  assert.equal(aw.closingSummary, "One workflow, two working sessions, and a written action plan.");
-  assert.deepEqual(aw.faqs.map((f) => f.question), [
-    "How can AI help improve the way I work?", "Do I need experience using AI tools?", "What kinds of workflows can we work on?",
-    "Will AI replace the way I currently work?", "What is included in the $799 engagement?", "What happens after I request the engagement?",
-  ]);
 });
 
 test("AI Workflow: nothing unconfirmed is added (no client-information promise, no timing, no guarantee, no proof), and one price throughout", () => {
@@ -569,7 +626,7 @@ test("AI Workflow: nothing unconfirmed is added (no client-information promise, 
   assert.doesNotMatch(copy, /we(’ll| will) build|custom (app|software) (for you|we build)|our platform|our AI (tool|product)/i);
 });
 
-test("AI Workflow: it is one real workflow, never AI training, and never promises what is not established", () => {
+test("AI Workflow: it is never AI training, and it promises no live testing (Grant has not confirmed it); a written action plan is allowed", () => {
   const aw = AW();
   const copy = allText({ ...aw, hero: undefined });
   // Not built, deployed or measured: no working software, automation, configured tools, pilot or performance claims.
@@ -579,9 +636,16 @@ test("AI Workflow: it is one real workflow, never AI training, and never promise
   assert.doesNotMatch(copy, /AI Guide|methodology|judgment principles|workbook|preliminary/i);
   // No hype, and no "mastering" or "unlocking" AI.
   assert.doesNotMatch(copy, /unlock|potential|revolution|transform|master(ing|y)? |game-chang|supercharge|next level|cutting-edge/i);
-  // A hands-on test between sessions is not offered on the page (it needs Grant); testing is something the client does with the plan.
-  assert.doesNotMatch(copy, /between (the )?sessions|hands-on test|pilot/i);
-  assert.match(aw.steps[3].text, /a written plan you can use to try the approach/);
+  // Not confirmed: that we test an AI-assisted task WITH the client during the engagement. The page may say we identify a practical place
+  // to use AI and what the client would want to review; it never says we try, pilot or test it together, or between sessions.
+  assert.doesNotMatch(copy, /between (the )?sessions|hands-on|pilot/i);
+  assert.doesNotMatch(copy, /(we(’ll| will)|together,? we) (test|try|trial|pilot|run)|test (it|this|that|the approach|an? (AI|task))|try (it|this|that|the approach) (out )?together|plan to test|try the approach|AI-assisted|AI-supported|evaluate whether/i);
+  // The previously published written action plan is allowed (restored 2026-12-02, pending Grant) but only as a plan for applying what is
+  // discussed; it never describes the plan's contents, which Grant has not settled.
+  assert.equal((copy.match(/written action plan/g) ?? []).length, 2, "one inclusion and the FAQ that lists the inclusions");
+  assert.doesNotMatch(copy, /action plan (covering|including|with recommended|explaining)|recommended tools/i);
+  // Step 3 identifies a place to use AI; it does not promise that anyone tests it.
+  assert.match(aw.steps[2].text, /^We’ll identify a practical place to use AI and what you would want to review yourself\./);
   // The five things it is not are each said once, in the FAQs or the scope note, and in plain words.
   const faqText = aw.faqs.map((f) => f.answer).join("\n");
   for (const re of [/isn’t a course in AI tools/, /collection of prompts/, /organization-wide AI program/, /general AI course/, /custom software development project/]) assert.match(faqText, re);
@@ -595,46 +659,75 @@ test("AI Workflow: it is one real workflow, never AI training, and never promise
 const SR = () => getOffering("staying-relevant");
 const plain = (s) => s.replace(/\u00A0/g, " "); // the date uses non-breaking spaces so it never splits across lines
 
-test("Staying Relevant: the existing copy is kept except the parts Mel's decisions affect (the workshop takeaway and the private analysis)", () => {
+test("Staying Relevant: the headline, opening and workshop follow Mel's 2026-12-02 brief; the private analysis keeps its published terms", () => {
   const sr = SR();
   assert.equal(sr.layout, "workshop");
-  // Existing wording, word for word.
-  assert.equal(sr.intro.length, 3);
-  assert.match(sr.intro[0], /^If you’ve spent years developing your skills and becoming good at what you do/);
-  assert.match(sr.intro[2], /^We created this workshop to help you take a closer look at your own work/);
+  // The headline, exactly. "Expertise", not "experience".
+  assert.equal(sr.tagline, "Make your expertise count in an AI-driven world.");
+  assert.equal(sr.name, "Staying Relevant in an AI-Driven World");
+  // Opening: Mel's suggested paragraph, then the "colleagues stop asking" idea. The existing third paragraph ("We created this workshop to help
+  // you take a closer look at your own work...") said what the first paragraph's last sentence already says, so it was dropped (2026-12-02).
+  assert.equal(sr.intro.length, 2);
+  assert.equal(
+    sr.intro[0],
+    "Think about your last workday. When did someone turn to you because you knew what to look for or what question to ask? Join us for a 90-minute conversation about where your expertise matters today and how you’d like to use it as AI changes your work.",
+  );
+  assert.match(sr.intro[1], /You can also still have valuable judgment and knowledge while colleagues become less likely to ask for it\./);
+  assert.doesNotMatch(sr.intro.join(" "), /We created this workshop/);
+  assert.equal((sr.intro.join(" ").match(/90-minute/g) ?? []).length, 1, "the session format is said once in the opening");
+  // No invented quotation from Grant, no named or linked article, no link at all.
+  const copyAll = allText({ ...sr, hero: undefined });
+  assert.doesNotMatch(copyAll, /Are You Invisible|https?:\/\/|Grant (says|wrote|writes|said)/i);
+  assert.equal((copyAll.match(/“/g) ?? []).length, 1, "the only quotation is the discussion prompt");
+  // Workshop: 90 minutes, online, the discussion prompt, shared examples, the guided exercise, and the personal action plan.
   assert.equal(sr.workshop.heading, "The Workshop");
   assert.equal(sr.workshop.paragraphs.length, 3);
-  // The takeaway now says participants examine their own role, identify what AI may change and begin deciding where to focus.
-  assert.equal(sr.workshop.paragraphs[2], "You’ll examine your own role, identify what AI may change in it, and begin deciding where to focus your time and development.");
+  assert.match(sr.workshop.paragraphs[0], /^In this 90-minute online group session/);
+  assert.equal(
+    sr.workshop.paragraphs[2],
+    "We’ll start with a question: “What does a typical workday look like for you?” You can share examples from your own work, hear how others are handling similar changes, and use a guided exercise to identify what AI may change in your role and choose a practical next step.",
+  );
   assert.deepEqual(sr.workshop.cover, [
     "How AI is changing the work of experienced professionals", "Which parts of your current role may be affected",
-    "Where your experience and judgment continue to make a difference", "Practical steps for adapting and making your value more visible",
+    "Where your expertise and judgment continue to make a difference", "Practical steps for adapting and making your value more visible",
   ]);
-  assert.equal(sr.workshop.closing, "You’ll leave with a better sense of what deserves your attention and a starting plan for what to do next.");
-  assert.deepEqual(sr.workshop.fee, { label: "Workshop Fee", amount: "$99", note: "per person" });
+  assert.equal(sr.workshop.closing, "You’ll leave with a better sense of what deserves your attention and a personal action plan you can take back to work.");
+  assert.deepEqual(sr.workshop.fee, { label: "Workshop Fee", amount: "$99", note: "per participant" });
+  // The private analysis keeps its published terms: two 90-minute sessions and a written professional positioning plan, $599.
   assert.equal(sr.private.heading, "Personal Relevance Analysis");
-  // The four deliverables keep their established scope; only the third title changes (an "analysis", not an "assessment"), and each gets one sentence.
   assert.deepEqual(sr.private.included.map((i) => i.title), [
     "Two private, 90-minute advisory sessions", "A review of your current role, responsibilities, and professional experience",
     "An analysis of how AI may affect your work", "A written professional positioning plan with recommended next steps",
   ]);
   assert.ok(sr.private.included.every((i) => i.text && i.text.endsWith(".")));
+  // The plan's contents are not described: "where to focus, what to develop, and how to communicate the value you bring" was introduced in the
+  // 2026-12-01 draft (the page published 2026-11-27 had only the title) and nobody has confirmed it, so it was removed (2026-12-02).
+  assert.doesNotMatch(allText(sr), /where to focus, what to develop|how to communicate the value you bring/i);
+  assert.equal(sr.private.included[3].text, "A plan written for you, to help strengthen your professional position.");
   assert.equal(sr.private.paragraphs.length, 2);
   assert.deepEqual(sr.private.fee, { label: "Private Engagement", amount: "$599" });
-  assert.deepEqual(sr.faqs.slice(0, 5).map((f) => f.question), [
+  // FAQs: the five existing questions keep their order, with the new social-media one after "Do I need to understand AI".
+  assert.deepEqual(sr.faqs.slice(0, 6).map((f) => f.question), [
     "Who is the Staying Relevant workshop designed for?", "Will the workshop help me understand whether AI could replace my job?",
     "What will we cover during the 90-minute workshop?", "Do I need to understand AI before attending?",
+    "Do I need to be active on social media to take part?",
     "What’s the difference between the $99 workshop and the $599 Personal Relevance Analysis?",
   ]);
-  // Title, tagline and metadata are untouched.
-  assert.equal(sr.tagline, "Make your experience count in an AI-driven world.");
+  assert.equal(
+    sr.faqs[4].answer,
+    "No. Bring an example from your working life. We’ll talk about where people rely on your expertise, what’s changing in your role, and what you’d like to do next.",
+  );
+  assert.match(sr.faqs[2].answer, /use a guided exercise to choose a practical next step, and leave with a personal action plan you can take back to work\./);
+  // Not established in the meeting, so not answered: what the positioning plan contains in the FAQs, and whether the workshop is a prerequisite.
+  assert.doesNotMatch(sr.faqs[5].answer, /prerequisite|must (first )?(attend|take|complete)|before (you can )?(book|request|ask)|after (the|attending the) workshop/i);
+  // The description is unchanged: it repeats nothing that changed.
   assert.equal(sr.metaDescription, "A 90-minute workshop for $99 and a private two-session analysis for $599, for experienced professionals weighing how AI affects their work.");
 });
 
 test("Staying Relevant: the strip names both options with the page's own prices, the buttons open the right inquiries, and no seat is promised", () => {
   const sr = SR();
   assert.equal(sr.strip.workshop.label, "Workshop");
-  assert.equal(plain(sr.strip.workshop.summary), "A 90-minute group session on February 18, 2027, at 11:00 AM ET. Sending an inquiry does not reserve a place.");
+  assert.equal(plain(sr.strip.workshop.summary), "A 90-minute online group session on February 18, 2027, at 11:00 AM ET. Sending an inquiry does not reserve a place.");
   assert.ok(sr.strip.workshop.summary.includes("February\u00A018,\u00A02027,"), "the date does not split across lines");
   assert.deepEqual(sr.strip.private, { label: "Personal Relevance Analysis", summary: "A deeper look at your own role: two private, 90-minute sessions and a written professional positioning plan." });
   assert.equal(sr.strip.note, "Tell us what you’d like to explore. We’ll get back to you to discuss the next steps.");
@@ -652,31 +745,33 @@ test("Staying Relevant: the strip names both options with the page's own prices,
   assert.match(strip, /option: "workshop"/);
   assert.match(strip, /option: "private_analysis"/);
   assert.match(strip, /placement="top"/);
-  // The last FAQ is new and says asking does not register anyone.
-  assert.equal(sr.faqs[5].question, "What happens after I ask about the workshop or the analysis?");
-  assert.match(sr.faqs[5].answer, /Asking about the workshop does not register you for it or hold a place\./);
+  // The last FAQ says asking does not register anyone.
+  assert.equal(sr.faqs[6].question, "What happens after I ask about the workshop or the analysis?");
+  assert.match(sr.faqs[6].answer, /Asking about the workshop does not register you for it or hold a place\./);
 });
 
 test("Staying Relevant: nothing unconfirmed or invented is added, and the prices are only $99 and $599", () => {
   const sr = SR();
   const copy = plain(allText({ ...sr, hero: undefined }));
   for (const price of copy.match(/\$\d+/g) ?? []) assert.ok(price === "$99" || price === "$599", `unexpected price ${price}`);
-  // One date and time, supplied by Mel and still UNCONFIRMED (see the next test), appears exactly once. No other date, location,
-  // format, capacity, scarcity, urgency, guarantee, outcome or proof was added.
+  // One date and time, from Mel's latest meeting with Grant (see the next test), appears exactly once. The workshop is online
+  // (confirmed 2026-12-02). No other date, location, capacity, scarcity, urgency, guarantee, outcome or proof was added.
   const WHEN = "February 18, 2027, at 11:00 AM ET";
   assert.equal(copy.split(WHEN).length - 1, 1, "the date and time appear once, in the strip");
-  assert.doesNotMatch(copy.replace(WHEN, ""), /\b(january|february|march|april|may \d|june|july|august|september|october|november|december)\b|\b20\d\d\b|online|in person|zoom|webinar|capacity|spots? left|only \d+|sold out|act now|guarantee|refund|testimonial|case stud|\d+%/i);
+  assert.doesNotMatch(copy.replace(WHEN, ""), /\b(january|february|march|april|may \d|june|july|august|september|october|november|december)\b|\b20\d\d\b|in person|zoom|webinar|capacity|spots? left|only \d+|sold out|act now|guarantee|refund|testimonial|case stud|\d+%/i);
   assert.doesNotMatch(copy, /unlock|transform|revolution|game-chang|10x|master(ing|y)? /i);
   assert.doesNotMatch(copy, /internal note|requires grant|approval|\[NEED|TODO|placeholder/i);
   assert.ok(!copy.includes("—") && !copy.includes("'"));
+  assert.ok(copy.includes("online group session"), "the workshop is described as online");
   // The workshop is never said to be led by anyone in particular beyond the existing About card.
   assert.doesNotMatch(copy, /led by|taught by|Grant (will|leads|teaches|runs)/i);
 });
 
-test("Staying Relevant: the workshop date is one flagged line, still an inquiry, and the card, popup and menu follow Mel's decisions", () => {
-  // The date lives in one constant that says it is unconfirmed and where it came from.
+test("Staying Relevant: the workshop date is one line, still an inquiry, and the card, popup and menu follow Mel's decisions", () => {
+  // The date lives in one constant that says where it came from (Mel's latest meeting with Grant, 2026-12-02).
   const src = read("lib/offerings/offerings.ts");
-  assert.match(src, /UNCONFIRMED: the workshop date and time were supplied by Mel[\s\S]{0,400}const WORKSHOP_WHEN = "February(?:\\u00A0| )18,(?:\\u00A0| )2027, at 11:00(?:\\u00A0| )AM(?:\\u00A0| )ET";/);
+  assert.doesNotMatch(src, /UNCONFIRMED: the workshop date/);
+  assert.match(src, /from Mel's latest meeting with Grant[\s\S]{0,400}const WORKSHOP_WHEN = "February(?:\\u00A0| )18,(?:\\u00A0| )2027, at 11:00(?:\\u00A0| )AM(?:\\u00A0| )ET";/);
   assert.equal((src.match(/WORKSHOP_WHEN/g) ?? []).length >= 2, true);
   // Registration is not operational: the workshop button is still "Ask About ..." and the page never says a seat is held.
   assert.equal(SR().workshop.cta.label, "Ask About the Next Workshop");
@@ -693,11 +788,24 @@ test("Staying Relevant: the workshop date is one flagged line, still an inquiry,
   assert.match(promo, /id: "staying-relevant",\s+name: "Staying Relevant",\s+price: "From \$99"/);
   assert.doesNotMatch(promo, /\$799",\s+image: "\/promo\/engagement-01/);
   assert.doesNotMatch(promo, /February|2027|11:00/, "no date is baked into the popup config");
+  // The graphic now prints the page headline (re-set 2026-12-02), so the alt text carries it too. The "stale artwork" flag is gone.
+  assert.doesNotMatch(promo, /STALE ARTWORK/);
+  assert.match(promo, /alt: "Staying Relevant, From \$99: Make your expertise count in an AI-driven world\. A hiker stands on a rocky peak above mountain clouds\. View details\."/);
+  assert.doesNotMatch(promo, /experience count/i, "no trace of the old headline in the popup config");
+  assert.ok(promo.includes(SR().tagline.replace(/\.$/, "")), "the alt text says what the page headline says");
+  // Both files exist at their established sizes: 679 px and 1358 px wide (the lossy WebP header holds the width and height), and the 2x is under 200 KB.
+  for (const [file, w, h] of [["engagement-01-staying-relevant.webp", 679, 568], ["engagement-01-staying-relevant@2x.webp", 1358, 1135]]) {
+    const buf = readFileSync(join(ROOT, "public/promo", file));
+    assert.equal(buf.toString("ascii", 0, 4), "RIFF"); assert.equal(buf.toString("ascii", 8, 12), "WEBP"); assert.equal(buf.toString("ascii", 12, 16), "VP8 ");
+    assert.equal(buf.readUInt16LE(26) & 0x3fff, w, `${file} width`);
+    assert.equal(buf.readUInt16LE(28) & 0x3fff, h, `${file} height`);
+  }
+  assert.ok(statSync(join(ROOT, "public/promo/engagement-01-staying-relevant@2x.webp")).size < 200 * 1024);
 });
 
 test("Staying Relevant: the Personal Relevance Analysis is about the person's own role and never sounds like Personal Assessment & Coaching", () => {
   const sr = SR();
-  const analysis = allText({ ...sr.private, cta: undefined }) + "\n" + sr.strip.private.summary + "\n" + sr.faqs[4].answer;
+  const analysis = allText({ ...sr.private, cta: undefined }) + "\n" + sr.strip.private.summary + "\n" + sr.faqs[5].answer;
   // The role, the effect of changing technology, where experience remains valuable, and future positioning.
   assert.match(analysis, /your own role/i);
   assert.match(analysis, /changing technology may affect/i);
@@ -711,7 +819,9 @@ test("Staying Relevant: the Personal Relevance Analysis is about the person's ow
   // Working assumptions are unchanged: two 90-minute sessions and $599.
   assert.deepEqual(sr.private.fee, { label: "Private Engagement", amount: "$599" });
   assert.match(sr.private.included[0].title, /^Two private, 90-minute advisory sessions$/);
-  // The workshop promises no workbook, completed assessment or exercise.
-  const workshop = allText(sr.workshop) + "\n" + sr.faqs.slice(0, 4).map((f) => f.answer).join("\n");
-  assert.doesNotMatch(workshop, /workbook|worksheet|exercise|questionnaire|self-assessment|completed assessment/i);
+  // The workshop's guided exercise and personal action plan are confirmed (2026-12-02); a workbook, worksheet or completed assessment is not.
+  const workshop = allText(sr.workshop) + "\n" + sr.faqs.slice(0, 5).map((f) => f.answer).join("\n");
+  assert.doesNotMatch(workshop, /workbook|worksheet|questionnaire|self-assessment|completed assessment/i);
+  assert.match(workshop, /guided exercise/);
+  assert.match(workshop, /personal action plan/);
 });

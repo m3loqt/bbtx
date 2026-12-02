@@ -321,7 +321,7 @@ export default function AiIntegrationPage() {
                 >
                   AI Workflow Design &amp; Coaching
                 </Link>{" "}
-                focuses on improving one existing workflow.
+                looks at your whole job and where AI could help you use your strengths.
               </p>
             </div>
           </div>

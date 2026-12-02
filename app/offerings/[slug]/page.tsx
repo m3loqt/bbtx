@@ -235,7 +235,7 @@ function OfferStrip({ offering }: { offering: StandardOffering }) {
           </div>
           {/* The wrapper keeps the button at its natural width beside the text; on a phone it spans the row. */}
           <div className="sm:shrink-0">
-            <OfferingCta label={offering.cta.label} inquiry={offering.cta.inquiry} offeringId={offering.id} placement="top" />
+            <OfferingCta label={offering.cta.topLabel ?? offering.cta.label} inquiry={offering.cta.inquiry} offeringId={offering.id} placement="top" />
           </div>
         </div>
         {offering.cta.note && <p className="mt-4 text-sm leading-snug text-[#555555]">{offering.cta.note}</p>}

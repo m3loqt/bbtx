@@ -86,15 +86,15 @@ test("titles and descriptions: the approved ones changed, within the metadata co
   // The two offering descriptions.
   const aw = offering("ai-workflow-design-coaching").metaDescription;
   const dt = offering("digital-twin-assessment").metaDescription;
-  assert.equal(aw, "AI workflow design and coaching for professionals. Examine one existing process, decide where AI helps, and leave with a plan to test. Two sessions, $799.");
-  assert.equal(dt, "A focused Digital Twin Assessment: two private sessions and a written summary of how your organization’s parts fit together and where to look closer. $599.");
+  // Both were rewritten on 2026-12-02 after Mel's meeting with Grant, because the claims they repeat changed (see docs/offerings/grant-meeting-update-2026-12-02.md).
+  assert.equal(aw, "AI workflow design and coaching for professionals. In two private sessions, look at your whole job and where AI can help you use your strengths. $799.");
+  assert.equal(dt, "A focused Digital Twin Assessment: two 60-minute sessions to build an initial Digital Twin of your organization and explore one question. $599.");
   for (const d of [aw, dt]) assert.ok(d.length >= 70 && d.length <= 155 && !d.includes("'"), d);
-  // Every claim in them is on the current draft of the page: two private sessions, a written summary, the price, one existing process.
+  // Every claim in them is on the current page: two 60-minute sessions, an initial Digital Twin, one question, the whole job and its strengths, the price.
   const text = (o) => JSON.stringify(o).replace(/\\u2019|’/g, "'");
-  assert.match(text(offering("digital-twin-assessment")), /two private, 60-minute (working )?sessions and a written summary/);
-  assert.match(text(offering("ai-workflow-design-coaching")), /A review of one existing workflow/);
+  assert.match(text(offering("digital-twin-assessment")), /Over two 60-minute sessions, we'll work with you to build an initial Digital Twin and use it to explore that question/);
+  assert.match(text(offering("ai-workflow-design-coaching")), /we'll look at your responsibilities, identify the strengths you bring to the job, and explore where AI could help you use those strengths/);
   assert.match(text(offering("ai-workflow-design-coaching")), /Two private, 60-minute working sessions/);
-  assert.match(text(offering("ai-workflow-design-coaching")), /Leave with a plan to test/);
   // No promise of automation, software or a full organizational assessment.
   assert.doesNotMatch(aw, /automat|software|build/i);
   assert.doesNotMatch(dt, /organizational assessment|industrial|simulation|engineering/i, "the Digital Twin stays distinct from the Organizational Assessment service and is not an engineering product");

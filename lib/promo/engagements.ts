@@ -33,8 +33,12 @@ export type PromoSlide = {
 // are the same designs) and are shipped as supplied, not patched. What each prints: Staying Relevant "From $99" (the $99
 // workshop; the page also offers a $599 private analysis), Digital Twin Assessment "$599", Personal Assessment & Coaching
 // "$599", AI Workflow Design & Coaching "$799". A slide's `price` and `alt` must match what its graphic prints (the test in
-// tests/promo checks this), so change them together with the artwork. The Staying Relevant graphic prints no date, on
-// purpose: the workshop date is still unconfirmed.
+// tests/promo checks this), so change them together with the artwork. The Staying Relevant graphic prints no date.
+//
+// Slide 1 headline, 2026-12-02: the graphic now prints "Make your expertise count in an AI-driven world.", the same words as
+// the page headline. Only lines 2 and 3 of the headline were re-set (in Montserrat, matched to the supplied artwork's own
+// lettering) from Mel's source PNG; the photo, crop, line 1, the red shapes, "From $99" and "VIEW DETAILS" are unchanged. If the
+// graphic is regenerated again, change the alt text below to match whatever it prints.
 
 export const SLIDES: readonly [PromoSlide, PromoSlide, PromoSlide, PromoSlide] = [
   {
@@ -42,7 +46,7 @@ export const SLIDES: readonly [PromoSlide, PromoSlide, PromoSlide, PromoSlide] =
     name: "Staying Relevant",
     price: "From $99",
     image: "/promo/engagement-01-staying-relevant.webp",
-    alt: "Staying Relevant, From $99: Make your experience count in an AI-driven world. A hiker stands on a rocky peak above mountain clouds. View details.",
+    alt: "Staying Relevant, From $99: Make your expertise count in an AI-driven world. A hiker stands on a rocky peak above mountain clouds. View details.",
     destination: { kind: "link", href: "/offerings/staying-relevant" },
   },
   {
