@@ -46,3 +46,5 @@ Only Grant (or Mel, relaying him) can settle these. Nothing here blocks the code
 | E | Should the Digital Twin page say how it differs from a full organizational assessment? | Held FAQ (not on the page) | Waiting on Grant |
 | F | Should the Leadership Development page point to Personal Assessment & Coaching, given the existing individual coaching service? | Held link (not on the page) | Waiting on Grant |
 
+> **2026-12-02 update to row D (rows above kept as the record).** After Mel's meeting with Grant, the AI Workflow and Digital Twin descriptions no longer repeat "a written summary" or "a plan to test". They now say: AI Workflow, "In two private sessions, look at your whole job and where AI can help you use your strengths"; Digital Twin, "two 60-minute sessions to build an initial Digital Twin of your organization and explore one question". These were released on 2026-12-02. Row D is still confirmed only when the offering checklists are; the new questions for Grant are in `docs/offerings/grant-meeting-update-2026-12-02.md`.
+

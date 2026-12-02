@@ -1,5 +1,12 @@
 # AI Workflow Design & Coaching: review checklist for Grant
 
+> **Update 2026-12-02. Read this first; the text below is kept unchanged as decision history.**
+> - **Live vs dev.** The page described below has been live since the 2026-12-01 go-live; the "Status" paragraph ("exist only on the local branch") is out of date. The 2026-12-02 rewrite was released on 2026-12-02. Full list: `docs/offerings/grant-meeting-update-2026-12-02.md`.
+> - **What replaced the 2026-12-01 page.** The body is now about the client's **whole job**, not "one existing workflow". The opening, "What's Included" (five lines), steps (three, not four) and FAQs in the tables below describe the earlier version. The top button reads "Talk to us".
+> - **The written action plan.** Restored as one short line, "A written action plan for applying what we discuss to your work", pending Grant. The "plan to test" step is gone, and nothing says we test an AI-assisted task with the client, because Grant has not confirmed live testing. The "AI-assisted / AI-supported" wording mismatch noted below no longer applies: both phrases are off the page.
+> - **Answered by the meeting.** Question 1 (two private 60-minute sessions) is confirmed, per Mel's brief.
+> - **New questions for Grant.** What must the written action plan contain? Will clients try an AI-assisted task with BBTx during the engagement?
+
 **INTERNAL. Not part of the website.** Prepared 2026-12-01 and updated the same day after the focused copy refinement.
 
 **Status.** The reorganised page and the refined copy exist only on the local branch `next/offering-conversion`. Nothing is published: the live page at `/offerings/ai-workflow-design-coaching` is still the old one. Do not merge or deploy this branch until Grant has answered the items below. (The branch also carries the Digital Twin and Personal Assessment pages, which wait for Grant too.)

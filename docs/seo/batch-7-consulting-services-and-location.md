@@ -1,5 +1,7 @@
 # SEO Batch 7: "Consulting Services", Charlottesville, and a few titles, descriptions and links
 
+> **Update 2026-12-02.** Batch 7 shipped with the 2026-12-01 go-live (`main` at `85e7d07`), so the "not committed, pushed, merged or deployed" line below is out of date. Three rows below were superseded on 2026-12-02 (released that day) after Mel's meeting with Grant, because the claims they repeat changed: **row 7**, the AI Workflow description, is now "AI workflow design and coaching for professionals. In two private sessions, look at your whole job and where AI can help you use your strengths. $799."; **row 8**, the Digital Twin description, is now "A focused Digital Twin Assessment: two 60-minute sessions to build an initial Digital Twin of your organization and explore one question. $599."; **row 10**, the AI Integration sentence, now ends "looks at your whole job and where AI could help you use your strengths." The original rows stay as the decision record. See `docs/offerings/grant-meeting-update-2026-12-02.md`.
+
 **Branch:** `next/offering-conversion` (local; **not committed, pushed, merged or deployed**) · **Date:** 2026-12-01
 **Source:** OpenSEO report "Keyword Research: BBTx Page Implementation Map, Dec 1, 2026" (read in full, 18 proposals, checked against the branch), plus Search Console data pulled the same day. Approved by Mel as a *selective* batch, not a count to reach.
 

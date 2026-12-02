@@ -1,5 +1,7 @@
 # Engagements popup ("Focused engagements")
 
+> **Update 2026-12-02.** The Staying Relevant page headline is now "Make your **expertise** count in an AI-driven world." and **the slide 1 graphic was re-set to match** (it used to print "Make your Experience count in an AI-Driven World", as the table below records for 2026-12-01). Both `public/promo/engagement-01-staying-relevant.webp` (679 x 568, 62 KB) and `public/promo/engagement-01-staying-relevant@2x.webp` (1358 x 1135, 120 KB) were replaced from Mel's source PNG using the export settings in the "Files" section below; only lines 2 and 3 of the headline changed. The alt text in `lib/promo/engagements.ts` and its test assertion were updated to match. The workshop date is supplied by Mel from his meeting with Grant; the graphic prints no date. See `docs/offerings/grant-meeting-update-2026-12-02.md`.
+
 **Branch:** `feature/engagements-popup` · **Status:** built and tested locally, **not pushed, not merged, not deployed.**
 
 > **The frequency cap is switched OFF for testing.** The popup currently appears on every page load. Before publishing, set `FREQUENCY_CAP_ENABLED = true` in `lib/promo/popup-logic.ts` (then: at most once per visit and once per **30 minutes**) and flip the one marked expectation in `tests/promo/engagements-popup.test.mjs`. **Do not publish with it off.**
@@ -14,14 +16,14 @@ Mel regenerated all four banners (text and text position only; the pictures, col
 
 | Slide | Headline | Name line | Price |
 |---|---|---|---|
-| 1 | "Make your Experience count in an AI-Driven World" | STAYING RELEVANT | **From $99** (the $99 workshop; the page also offers a $599 private analysis) |
+| 1 | "Make your Experience count in an AI-Driven World" (2026-12-01); **"Make your expertise count in an AI-driven world." since 2026-12-02** | STAYING RELEVANT | **From $99** (the $99 workshop; the page also offers a $599 private analysis) |
 | 2 | "See your organization more clearly" | DIGITAL TWIN ASSESSMENT | $599 |
 | 3 | "A clearer sense of your strengths, focus, and next steps" | PERSONAL ASSESSMENT & COACHING | $599 |
 | 4 | "Put AI to work without losing your judgment" | AI WORKFLOW DESIGN & COACHING | $799 |
 
 No date is printed on slide 1, on purpose: the workshop date (February 18, 2027, 11:00 AM ET) is still unconfirmed with Grant.
 
-**Two small differences from the page copy, left as supplied.** Slide 1's headline is set in title case ("Experience", "AI-Driven World"), while the page tagline is "Make your experience count in an AI-driven world." All four headlines omit the full stop that the page taglines carry. Neither is wrong on a banner, but they are not letter-for-letter the page text.
+**Two small differences from the page copy, left as supplied.** Slide 1's headline is set in title case ("Experience", "AI-Driven World"), while the page tagline is "Make your experience count in an AI-driven world." All four headlines omit the full stop that the page taglines carry. Neither is wrong on a banner, but they are not letter-for-letter the page text. *(Update 2026-12-02: slide 1 now prints the page headline exactly, in sentence case and with the full stop; slides 2 to 4 still omit the full stop.)*
 
 **Placement is close but not identical.** Measured from the pixels at the popup's 587 px display width, against the Digital Twin graphic: the price-and-button row of slides 1, 3 and 4 sits within 3 px of each other, and the Digital Twin's sits about 15 to 18 px lower; slide 1's button starts about 23 px further right (its price "From $99" is wider); the "BBTx CONSULTING" lockup differs by up to about 50 px because the headlines run 2 or 3 lines. Re-running the banners with the bottom row aligned to one position would remove the movement between slides.
 

@@ -1,5 +1,11 @@
 # Personal Assessment & Coaching: review checklist for Grant
 
+> **Update 2026-12-02. Read this first; the text below is kept unchanged as decision history.**
+> - **Live vs dev.** The page described below has been live since the 2026-12-01 go-live; the "Status" paragraph ("exists only on the local branch") is out of date. The 2026-12-02 revisions were released on 2026-12-02. Full list: `docs/offerings/grant-meeting-update-2026-12-02.md`.
+> - **Answered, partly, by the meeting.** Question 1: three instruments were identified (DISC, 12 Driving Forces, Acumen Capacity Index) across four assessment areas; the fourth instrument's name is unconfirmed. Question 3: two private, **60-minute** sessions with a **certified assessment specialist** (so "No duration is stated on purpose" no longer applies). Question 4: Grant said he can contribute when needed; the page no longer says he interprets the findings and never says he leads either session.
+> - **Combined.** The written development summary (question 7) and the new personal development plan are one buyer-facing line: "A summary of your assessment results and practical next steps you can follow on your own". The optional follow-up coaching outline is a separate line; additional sessions are booked separately.
+> - **Still to ask Grant.** The exact name of the fourth assessment; whether all assessment fees are covered by the $599; how the AI Guide uses the results.
+
 **INTERNAL. Not part of the website.** Prepared 2026-12-01 for Grant's proofreading of the preview.
 
 **Status.** The new page exists only on the local branch `next/offering-conversion`. Nothing is published: the live page at `/offerings/personal-assessment-coaching` is still the old version. Do not merge or deploy this branch until Grant has answered the items below. (The branch also carries the Digital Twin Assessment changes, which also wait for Grant.)

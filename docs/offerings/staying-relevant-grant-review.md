@@ -1,5 +1,12 @@
 # Staying Relevant in an AI-Driven World: review checklist for Grant and Mel
 
+> **Update 2026-12-02. Read this first; the text below is kept unchanged as decision history.**
+> - **Live vs dev.** The page below has been live since the 2026-12-01 go-live, so the "Status" paragraph ("exist only on the local branch… Nothing is published") is out of date. Mel's revisions from his meeting with Grant were released on 2026-12-02. Full list: `docs/offerings/grant-meeting-update-2026-12-02.md`.
+> - **Date and format.** The date and time (February 18, 2027, 11:00 AM ET), the $99-per-participant price, the 90-minute **online** format, the guided exercise and the personal action plan now come from Mel's meeting with Grant. "UNCONFIRMED" below should be read as "supplied by Mel; Grant has not seen the page". Open items 1, 2 and 4 are partly answered (format and what participants leave with).
+> - **Headline.** Now "Make your expertise count in an AI-driven world." Open item 7 (the popup graphic) is **closed again**: the graphic was re-set to the new headline on 2026-12-02 (both `public/promo/engagement-01-staying-relevant.webp` files).
+> - **Opening and analysis.** The opening is now two paragraphs. In the analysis table above, the sentence saying what the written plan contains ("where to focus, what to develop, and how to communicate the value you bring") was **removed**: it came from the 2026-12-01 draft, not the page published on 2026-11-27.
+> - **New open items.** Can someone book the Personal Relevance Analysis without attending the workshop? What does the written professional positioning plan contain?
+
 **INTERNAL. Not part of the website.** Prepared 2026-12-01 and updated the same day after Mel's focused refinement.
 
 **Status.** The page changes exist only on the local branch `next/offering-conversion`. Nothing is published: the live page at `/offerings/staying-relevant` is still the old one. Do not merge or deploy this branch until the items below are answered. (The branch also carries the Digital Twin, Personal Assessment and AI Workflow pages, which wait for Grant too.)
