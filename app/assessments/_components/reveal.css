@@ -1,0 +1,43 @@
+/* The section headings' reveal (Mel, 2026-12-15): the same masked, staggered rise as the editorial statement.
+
+   Every word sits in a small mask (overflow hidden) and its text slides up from below the mask; the words of a row move
+   together and the next row follows. Nothing fades: only a vertical translation changes. Once, when the heading comes
+   into view. No pinning, no scroll hijacking. useRowReveal.ts sets the states:
+   - no data-reveal: plain, visible text (no JavaScript, reduced motion, print, or already on screen at load).
+   - armed: the text waits below its mask. No transition here, so arming is invisible.
+   - shown: the transition runs; its delay is the word's row times the stagger.
+
+   Unlayered, so it beats Tailwind's utilities: it never sets a font size or a family. */
+
+.df-reveal {
+  --from: 115%;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 1200ms;
+  --stagger: 180ms;
+}
+.df-reveal__word {
+  /* The mask. Its padding gives ascenders, descenders and side bearings room, and the equal negative margin hands
+     that room back, so the rows keep the leading the type scale gives them. */
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  padding: 0.12em 0.05em;
+  margin: -0.12em -0.05em;
+}
+.df-reveal__text {
+  display: block;
+}
+.df-reveal[data-reveal="armed"] .df-reveal__text {
+  transform: translate3d(0, var(--from), 0);
+  will-change: transform;
+}
+.df-reveal[data-reveal="shown"] .df-reveal__text {
+  transform: none;
+  transition: transform var(--duration) var(--ease) calc(var(--row, 0) * var(--stagger));
+}
+@media (prefers-reduced-motion: reduce), print {
+  .df-reveal .df-reveal__text {
+    transform: none !important;
+    transition: none !important;
+  }
+}

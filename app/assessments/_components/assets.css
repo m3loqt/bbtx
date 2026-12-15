@@ -1,0 +1,429 @@
+/*
+ * Driving Forces page assets: A3 (report preview) and A4 (week map).
+ * Supplied as standalone files on 2026-12-12. The five variables they read map to the site's tokens here:
+ *   --font-sans           already the site's sans (layout.tsx)
+ *   --font-serif          set on each asset from the page's Fraunces (see the components)
+ *   --color-ink           #111111, as INK in lib/design/grid.ts
+ *   --color-ink-secondary #555555, as GREY
+ *   --color-rule          the light grey used for rules between list items
+ * Text sizes use the page's type steps, not the files' fixed sizes, so the page keeps to six sizes.
+ * Never set `display` on .df-report, .df-map or .df-week: the page shows them with Tailwind's breakpoints.
+ */
+
+.df-report,
+.df-map,
+.df-week {
+  --color-ink: #111111;
+  --color-ink-secondary: #555555;
+  --color-rule: rgb(0 0 0 / 0.1);
+  /* The light grey the report page and the week map sit on (the nav's #f3f3f3): an edge against the white page. */
+  --df-grey: #f3f3f3;
+  /* Rounded like the nav's bar and cards (Mel, 2026-12-15: "bring back the corner radius"): the site's --radius, 10px. */
+  border-radius: var(--radius, 0.625rem);
+}
+
+.df-caption {
+  margin: 0.5rem 0 0;
+  font: 400 var(--step--1) / 1.45 var(--font-sans);
+  color: var(--color-ink-secondary, #555555);
+}
+
+/* ---- A3: report preview -------------------------------------------------------------------------------- */
+
+.df-report {
+  --rp-serif: var(--font-serif, Georgia, serif);
+  --rp-sans: var(--font-sans, system-ui, sans-serif);
+  --rp-ink: var(--color-ink);
+  --rp-grey: var(--color-ink-secondary);
+  --rp-graphite: var(--color-ink-secondary);
+  /* A touch darker than the supplied #e8e5de, which would disappear on the grey. */
+  --rp-shade: #dcdad2;
+  --rp-rule: var(--color-rule);
+  --rp-paper: var(--df-grey);
+  margin: 0;
+  /* No fixed shape (Mel, 2026-12-15: too much empty space at the bottom): the box is as tall as the page's text plus
+     the page's padding, which is the same under the last statement as above the header. */
+  width: 100%;
+  background: var(--rp-paper);
+  color: var(--rp-ink);
+}
+/* Spacing only, no change of type: 64px round the page at the desktop size (10% of its width, between 32 and 64px),
+   56px under the header rule, 40px under the title, 32px between statements, a wider line height. */
+.df-report__page {
+  padding: clamp(2rem, 10%, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  column-gap: 5%;
+}
+.df-report__head {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font: 400 var(--step--1) / 1.4 var(--rp-sans);
+  color: var(--rp-grey);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rp-rule);
+  margin-bottom: 3.5rem;
+}
+.df-report__title {
+  grid-column: 1 / -1;
+  font: 500 var(--step-1) / 1.2 var(--rp-sans);
+  letter-spacing: -0.01em;
+  margin: 0 0 2.5rem;
+}
+.df-report__item {
+  grid-column: 1;
+  font: 400 var(--step-0) / 1.65 var(--rp-serif);
+  margin: 0 0 2rem;
+}
+/* The page's padding is the space under the last statement. */
+.df-report__item:last-child {
+  margin-bottom: 0;
+}
+.df-report__note {
+  grid-column: 2;
+  align-self: start;
+  font: 400 var(--step--1) / 1.45 var(--rp-sans);
+  color: var(--rp-graphite);
+  border-left: 1px solid var(--rp-graphite);
+  padding-left: 1rem;
+  margin-top: 0.5rem;
+}
+/* A flat band: the supplied file drew it with a gradient, and DESIGN.md allows none. */
+.df-report mark {
+  /* A background layer, not a fill, so alive.css can sweep it. Its box is sliced, not cloned, so a highlight that wraps
+     is one strip and the second line starts where the first ends. */
+  background: linear-gradient(var(--rp-shade), var(--rp-shade)) no-repeat 0 0 / 100% 100%;
+  color: inherit;
+  padding: 0 0.1em;
+}
+.df-report__circled {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.2em;
+}
+.df-report__circled svg {
+  position: absolute;
+  left: -0.45em;
+  top: -0.3em;
+  width: calc(100% + 0.9em);
+  height: calc(100% + 0.6em);
+  overflow: visible;
+  pointer-events: none;
+}
+.df-report__circled path {
+  fill: none;
+  stroke: var(--rp-graphite);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.df-report__underlined {
+  /* A 1.5px line drawn as a background layer so alive.css can run it along the words. It sits 1.22em below the top of
+     the text box, where the text underline it replaces sat (0.22em under the baseline), and a pencilled line does not
+     skip the descenders. The padding gives the line room to paint below the text box. */
+  background: linear-gradient(var(--rp-graphite), var(--rp-graphite)) no-repeat 0 1.22em / 100% 1.5px;
+  padding-bottom: 0.1em;
+}
+@media (max-width: 599px) {
+  .df-report__page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2rem 1.5rem;
+  }
+  .df-report__head {
+    margin-bottom: 2.5rem;
+  }
+  .df-report__title {
+    margin-bottom: 2rem;
+  }
+  .df-report__item {
+    margin-bottom: 1.5rem;
+  }
+  .df-report__note {
+    grid-column: 1;
+    margin: -0.5rem 0 1.5rem;
+  }
+}
+
+/* ---- A4, from 600px: the week map ---------------------------------------------------------------------- */
+/*
+ * Real text on a grid, with SVG only for the lines. The supplied SVG sets its text in units that scale
+ * with the picture; here the text stays on the page's steps. A row is --row tall, its rule 0.75 of that below
+ * the row's top, so a force's dot sits at 1.25 rows (60px of 48, 80px of 64) in its two rows. The curve paths in
+ * the component are in proportion to the two rows, so they follow --row.
+ *
+ * Two sizes, by the width of the box (not the window), because the tasks, the curves and the forces share it:
+ * the roomy one from 620px up (the desktop column is 629px), the compact one below that (550px at 1024).
+ */
+
+.df-map-figure {
+  container: df-map / inline-size;
+}
+.df-map {
+  --row: 48px;
+  --head: 40px;
+  --rule: 36px;
+  --pad: 2rem;
+  --indent: 24px;
+  --small: var(--step--1);
+  --force: var(--step-0);
+  --force-h: 28px;
+  --force-mt: 46px;
+  --key-mt: 40px;
+  --key-gap: 4px 40px;
+  /* The text read aloud (title and description) is set in the page's body step too. */
+  font: 400 var(--step-0) / 1.5 var(--font-sans, system-ui, sans-serif);
+  color: var(--color-ink);
+  background: var(--df-grey);
+  padding: var(--pad);
+}
+@container df-map (min-width: 620px) {
+  .df-map {
+    --row: 64px;
+    --head: 56px;
+    --rule: 48px;
+    --pad: 3rem;
+    --indent: 28px;
+    --small: var(--step-0);
+    --force: var(--step-1);
+    --force-h: 32px;
+    --force-mt: 64px;
+    --key-mt: 56px;
+    --key-gap: 8px 48px;
+    --lift: 1;
+  }
+  /* 2px down, so the words sit midway between the rule above and the rule below. */
+  .df-map__task {
+    padding-top: 2px;
+  }
+  /* The two legend lines, one above the other, their words on one edge: the circle sits in a 36px slot like the dashed sample. */
+  .df-map__key {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .df-map__key-item .df-map__marker {
+    margin-inline: 12px;
+  }
+}
+.df-map__grid {
+  display: grid;
+  grid-template-columns: max-content minmax(3rem, 1fr) max-content;
+  grid-template-rows: var(--head) repeat(6, var(--row));
+}
+.df-map__head {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin: 0;
+  font: 400 var(--small) / 1.4 var(--font-sans, system-ui, sans-serif);
+  color: var(--color-ink-secondary);
+}
+.df-map__head--force {
+  grid-column: 3;
+  padding-left: 17px;
+}
+.df-map__task {
+  grid-column: 1;
+  position: relative;
+  padding-left: var(--indent);
+  white-space: nowrap;
+  font: 400 var(--step-0) / 1.5 var(--font-sans, system-ui, sans-serif);
+}
+.df-map__task[data-ai] {
+  color: var(--color-ink-secondary);
+}
+.df-map__task[data-ai]::before,
+.df-map__marker {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.75em - 6px + 2px * var(--lift, 0));
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.25px solid var(--color-ink-secondary);
+  border-radius: 50%;
+}
+.df-map__rule {
+  position: absolute;
+  left: 0;
+  top: var(--rule);
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+}
+.df-map__rule line,
+.df-map__curves path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.25px;
+}
+.df-map__task[data-ai] .df-map__rule line,
+.df-map__curves path[data-ai],
+.df-map__sample line {
+  stroke: var(--color-ink-secondary);
+  stroke-dasharray: 5 5;
+}
+.df-map__curves {
+  grid-column: 2;
+  width: 100%;
+  height: calc(var(--row) * 2);
+  overflow: visible;
+}
+.df-map__curves path {
+  vector-effect: non-scaling-stroke;
+}
+.df-map__force {
+  grid-column: 3;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--force-h);
+  margin: var(--force-mt) 0 0;
+  font: 500 var(--force) / 1.5 var(--font-serif, Georgia, serif);
+  white-space: nowrap;
+}
+.df-map__force::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.df-map__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--key-gap);
+  margin-top: var(--key-mt);
+  font: 400 var(--small) / 1.4 var(--font-sans, system-ui, sans-serif);
+  color: var(--color-ink-secondary);
+}
+.df-map__key-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.df-map__key-item .df-map__marker {
+  position: static;
+  flex: none;
+}
+.df-map__sample {
+  width: 36px;
+  height: 1px;
+  overflow: visible;
+  flex: none;
+}
+.df-map__sample line {
+  stroke-width: 1.25px;
+}
+
+/* ---- A4, below 600px: branch and merge ----------------------------------------------------------------- */
+/*
+ * The map turned to flow downward (mobile plan, step 2, Mel 2026-12-15). Each group is its tasks in a column, a line
+ * from each task turning down into a narrow gutter on the left and merging into the force's dot, with the force's
+ * name beside the dot. The lines are one SVG per group; WeekLines.tsx measures the text and writes each path, so a
+ * task that wraps to a second line only makes its line longer. It reads the geometry (px) from the variables below.
+ * The key reuses the wide map's rules (.df-map__key and its marker and dashed sample).
+ */
+
+.df-week {
+  /* Geometry. --xd: the dot's centre. --spread: how far each line runs either side of it. --dot: the dot's size.
+     --corner: the corner where a line turns down. --stub-*: where a line stops before a plain task's words, and before
+     the circle that marks a task likely to change with AI. --text-x: where the words begin. */
+  --xd: 13px;
+  --spread: 8px;
+  --dot: 9px;
+  --corner: 10px;
+  --stub-plain: 48px;
+  --stub-ai: 36px;
+  --text-x: 56px;
+  /* What the shared key reads. */
+  --small: var(--step--1);
+  --key-mt: 2rem;
+  --key-gap: 8px 40px;
+  margin: 0;
+  color: var(--color-ink);
+  background: var(--df-grey);
+  padding: 1.5rem;
+}
+.df-week__group {
+  position: relative;
+}
+.df-week__group + .df-week__group {
+  margin-top: 2.5rem;
+}
+.df-week__lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--text-x);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.df-week__lines path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.25px;
+}
+.df-week__lines path[data-ai] {
+  stroke: var(--color-ink-secondary);
+  stroke-dasharray: 5 5;
+}
+.df-week__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: 400 var(--step-0) / 1.5 var(--font-sans, system-ui, sans-serif);
+}
+.df-week__list li {
+  position: relative;
+  padding-left: var(--text-x);
+}
+.df-week__list li + li {
+  margin-top: 0.875rem;
+}
+.df-week__list li.is-ai {
+  color: var(--color-ink-secondary);
+}
+/* The circle sits where the line stops, on the middle of the first line of words (as on the wide map). */
+.df-week__list li.is-ai::before {
+  content: "";
+  position: absolute;
+  left: var(--stub-ai);
+  top: calc(0.75em - 6px);
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.25px solid var(--color-ink-secondary);
+  border-radius: 50%;
+}
+/* The force: its dot is where the lines meet, and its name is set beside it. */
+.df-week__force {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  margin: 1.25rem 0 0;
+  padding-left: calc(var(--xd) - var(--dot) / 2);
+  font: 500 var(--step-0) / 1.2 var(--font-serif, Georgia, serif);
+  white-space: nowrap;
+}
+.df-week__force::before {
+  content: "";
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+/* The key: both lines, one above the other, their words on one edge (the circle sits in a 36px slot like the sample). */
+.df-week .df-map__key {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.df-week .df-map__key-item .df-map__marker {
+  margin-inline: 12px;
+}

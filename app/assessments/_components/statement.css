@@ -1,0 +1,83 @@
+/* The editorial statement (section 4 of the Driving Forces page).
+
+   One paragraph that wraps in balanced rows. Every word sits in a small mask (overflow hidden) and its text slides up
+   from below the mask; the words of a row move together and the next row follows. Nothing fades: the only thing that
+   changes is a vertical translation. One reveal, once, when the block comes into view. No pinning, no scroll hijacking.
+
+   Three states, set by Statement.tsx:
+   - no data-reveal: everything is plain, visible text. This is what you get with no JavaScript, with
+     prefers-reduced-motion, and when the block is already on screen at load.
+   - armed: the text waits below its mask. There is no transition here, so arming is invisible.
+   - shown: the transition runs. Its delay is the word's row times the stagger (Statement.tsx measures the row).
+
+   This file is unlayered, so it beats Tailwind's utilities: it never sets a font size or a family. */
+
+.df-statement {
+  /* A plain paragraph: only the first row steps in (half an em on a phone, an em from 640px). */
+  --indent: 0.5em;
+  --from: 115%;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 1200ms;
+  --stagger: 180ms;
+  /* The block keeps its own width (the breaks depend on it), so on the nav-wide content (Mel, 2026-12-15) it is centred
+     in it instead of sitting against the left edge. */
+  margin: 0 auto;
+  text-indent: var(--indent);
+  /* The width is in ems, so the words break in the same places at every size: four rows, the first three 98 to 99%
+     full and the last 80% ("Understand what drives you," / "recognize what brings out your" / "best, and make more
+     informed" / "choices about your work."). Any width from 14.3 to 15.05em gives the same breaks; narrower than
+     that it becomes five rows. On a phone the screen is narrower, so it wraps to the screen, balanced. */
+  max-width: 14.5em;
+  /* A phone sets it in about eight rows, more than a browser will balance, so it only keeps the last row from being
+     a single word. */
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .df-statement {
+    --indent: 1em;
+    text-wrap: balance;
+    /* The first three rows end on the same edge (Mel, 2026-12-14). They are already nearly full, so the spaces
+       stretch by 1 to 2% and no gap shows; the last row stays as it is, like the end of a paragraph. A phone has too
+       few words to a row to stretch them, so it stays flush left. */
+    text-align: justify;
+    text-align-last: left;
+  }
+}
+
+.df-statement__word {
+  /* The mask. Its padding gives ascenders, descenders and side bearings room, and the equal negative margin hands
+     that room back, so the rows keep the leading the type scale gives them. An inline block with overflow hidden
+     sits on its bottom edge unless it is aligned to the top. */
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  padding: 0.12em 0.05em;
+  margin: -0.12em -0.05em;
+  /* text-indent is inherited: only the first row of the paragraph is indented, not each word. */
+  text-indent: 0;
+}
+.df-statement__text {
+  display: block;
+}
+
+/* The important sentence, in the brand red (Mel, 2026-12-14). */
+.df-statement__word--accent {
+  color: #ca3726;
+}
+
+.df-statement[data-reveal="armed"] .df-statement__text {
+  transform: translate3d(0, var(--from), 0);
+  will-change: transform;
+}
+
+.df-statement[data-reveal="shown"] .df-statement__text {
+  transform: none;
+  transition: transform var(--duration) var(--ease) calc(var(--row, 0) * var(--stagger));
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .df-statement .df-statement__text {
+    transform: none !important;
+    transition: none !important;
+  }
+}

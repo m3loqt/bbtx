@@ -18,6 +18,7 @@
 
 export const IMAGE_ALT = {
   "/grant.jpg": "Dr. Grant Tate presenting to a workshop group in front of a projected slide",
+  "/image5.jpg": "A smiling man in glasses and a navy vest, seated at a table and gesturing as he talks",
   "/grantt.jpg": "Dr. Grant Tate, founder of BBTx Consulting, in profile holding a small colorful object",
 
   // Offering page hero images (/offerings/<slug>)
@@ -25,6 +26,15 @@ export const IMAGE_ALT = {
   "/offerings/personal-assessment-coaching.webp": "A quiet armchair corner with a small table, a notebook, a pen and a coffee mug",
   "/offerings/ai-workflow-design-coaching.webp": "A hand drawing a flowchart on paper beside a laptop, with one step marked in red",
   "/offerings/staying-relevant.webp": "A hiker standing on a rocky ridge above misty mountain valleys",
+
+  // Driving Forces page: an illustrative design mockup, not a real report (see DRIVING_FORCES.included.image).
+  "/assessments/driving-forces-report-mockup.webp": "Design mockup of a 12 Driving Forces report: a cover and open pages with a ranked bar chart and a wheel chart",
+
+  // Driving Forces page hero: an illustrative booklet mockup with invented page text (see DRIVING_FORCES.hero). The alt
+  // describes what is visible and does not say clients receive a booklet.
+  "/assessments/driving-forces-hero.webp": "An open book on a wooden desk beside a coffee cup, with the title Driving Forces Assessment on its left page",
+  // The social card for the Driving Forces page.
+  "/assessments/og/driving-forces.jpg": "A smiling man in glasses and a navy vest, gesturing as he talks",
 
   // Service page hero photos
   "/serv1.png": "Two men in conversation across a table, one taking notes with a coffee cup beside him",

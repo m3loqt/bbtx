@@ -1,0 +1,466 @@
+/* The 12 Driving Forces track (DESIGN.md section 9: the one scroll-driven moment).
+
+   One list of six panels, two ways to read it:
+   - pinned: 1100px and wider, 720px tall or more, no reduced-motion preference. The band sticks while ordinary
+     scrolling moves the list sideways. ForceTrack.tsx writes one number, --p (0 to 1); the transform is here.
+   - the descent: everywhere else (phones, tablets, short windows, phone landscape, reduced motion). The six pairs
+     stack and the page scrolls straight down through them, nothing sideways and no gesture to find (mobile plan,
+     Mel, 2026-12-15). From 640px a pair is horizontal, as on the desktop; under 640px it is vertical (circle, line,
+     circle, the descriptions beside them) so the line is long enough to carry the fill. ForceTrack.tsx writes one
+     number per pair, --t (0 to 1), as the pair passes the reading position; the red is drawn here.
+   With reduced motion nothing writes --t: the same stack, lit only by a pick.
+   The pinned test in ForceTrack.tsx repeats the media query below. Change both together.
+
+   This file is unlayered, so it beats Tailwind's utilities: it never sets a font size or a family. */
+
+.df-track {
+  /* Half of the space between two sections (64 on a phone, 96 on a tablet, 128 on a desktop). */
+  --section: 2rem;
+  /* The nav's own edge in its initial state: its page margin plus its padding and border (23, 41, 53px). */
+  --side: 23px;
+  --gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .df-track { --side: 41px; }
+}
+@media (min-width: 768px) {
+  .df-track { --section: 3rem; }
+}
+@media (min-width: 1024px) {
+  .df-track {
+    --section: 4rem;
+    --side: 53px;
+  }
+}
+
+.df-track__pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: var(--section);
+}
+
+.df-track__head {
+  width: 100%;
+}
+
+/* The width of the band is measured here, in cqw, so the panels and the content edge agree at any size. */
+.df-track__view {
+  container-type: inline-size;
+  margin-top: 4rem;
+  /* The content's left edge: the page margin, or the centred 1238px column. */
+  --left: max(var(--side), calc((100cqw - 1238px) / 2));
+  /* One panel is the content width, or less so that the next shows by about a tenth. */
+  --pw: min(1238px, calc((100cqw - var(--left) - var(--gap)) / 1.1));
+}
+
+.df-track__list {
+  /* The circles give way to short windows (a phone on its side), down to 120px. */
+  --circle: clamp(120px, 38svh, 240px);
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  margin: 0;
+  padding: 0 var(--left);
+  list-style: none;
+  transform: none;
+}
+
+.df-panel {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  /* So the label can ask how wide its panel is. */
+  container-type: inline-size;
+}
+
+/* Two circles joined by a line, the area's name on the line between them; each force's description sits
+   under its circle. Ink on the page's own ground: the circles and the line are solid ink, not tinted, until the
+   reader picks a side. A circle is a button, and a pick is the only red in the track (Mel, 2026-12-15; DESIGN.md
+   section 4): red sweeps into the picked circle from the side the line is on, its name turns white, and the line fills
+   red from that circle across to the other. 300ms, once per pick. Scrolling never turns anything red.
+   The red fills like a liquid (Mel, 2026-12-15): its front is round and spreads from the point where the line meets
+   the circle, not a flat wipe. --fx is that point, on the circle's right edge for the left circle (100%) and on its
+   left edge for the right circle (0%). A radius of 101% of the box covers the whole disc. */
+.df-pair {
+  --pick-ms: 300ms;
+  --pick-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --col: min(var(--circle), 46%);
+  display: grid;
+  grid-template-columns: var(--col) 1fr var(--col);
+  row-gap: 1rem;
+  align-items: start;
+}
+.df-side {
+  display: contents;
+}
+.df-side--1 > * { grid-column: 1; }
+.df-side--2 > * { grid-column: 3; }
+.df-side--1 .df-side__name { --fx: 100%; }
+.df-side--2 .df-side__name { --fx: 0%; }
+.df-side__name {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #111111;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  /* The red layer sits behind the name, inside the button. */
+  position: relative;
+  isolation: isolate;
+  transition: color var(--pick-ms) var(--pick-ease), border-color var(--pick-ms) var(--pick-ease);
+}
+.df-side__name::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #ca3726;
+  /* Hidden: a circle of no radius at the edge the line is on. */
+  clip-path: circle(0% at var(--fx, 0%) var(--fy, 50%));
+  transition: clip-path var(--pick-ms) var(--pick-ease);
+}
+.df-side__name[aria-pressed="true"] {
+  border-color: #ca3726;
+  color: #ffffff;
+}
+.df-side__name[aria-pressed="true"]::before {
+  clip-path: circle(101% at var(--fx, 0%) var(--fy, 50%));
+}
+.df-side__name:focus-visible {
+  outline: 2px solid #ca3726;
+  outline-offset: 4px;
+}
+.df-side__text {
+  grid-row: 2;
+  /* The plan allows 28 characters a line. In this sans 20ch is about 26, and the longest of the twelve lines
+     measures 26 at 1440px (21ch and 22ch both reach 29). The circle's width caps it again on narrower screens. */
+  max-width: 20ch;
+  margin: 0;
+}
+.df-pair__line {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  position: relative;
+  container-type: inline-size;
+  height: 1px;
+  background: #111111;
+}
+/* The red fill of the line: it grows from the picked circle across to the other and leaves the same way. */
+.df-pair__line::after {
+  content: "";
+  position: absolute;
+  inset: -0.5px 0;
+  background: #ca3726;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--pick-ms) var(--pick-ease);
+}
+.df-pair[data-from="2"] .df-pair__line::after {
+  transform-origin: right;
+}
+.df-pair[data-pick] .df-pair__line::after {
+  transform: scaleX(1);
+}
+
+/* The scroll fill (Mel, 2026-12-15): in the pinned layout red also flows through each pair as it passes the reading
+   position, driven by the scroll value --p and reversing when the reader scrolls back. Three parts, in order: the left
+   circle fills from the line side, the line fills with a red dot at its head, the right circle fills. They are
+   hidden here, so the phone row and the reduced-motion stack (which have no --p) never show them; the rules that
+   drive them are in the pinned block at the end of this file. The scroll's red goes with the scroll; a pick is the
+   red that stays behind. */
+.df-side__name::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #ca3726;
+  clip-path: circle(0% at var(--fx, 0%) var(--fy, 50%));
+}
+.df-pair__line::before {
+  content: "";
+  position: absolute;
+  inset: -0.5px 0;
+  background: #ca3726;
+  clip-path: inset(0 100% 0 0);
+}
+.df-pair__dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: #ca3726;
+  transform: scale(0);
+}
+/* With reduced motion the red appears at once. */
+@media (prefers-reduced-motion: reduce) {
+  .df-side__name,
+  .df-side__name::before,
+  .df-pair__line::after {
+    transition: none;
+  }
+}
+/* Centred over the line, between the circles. */
+.df-pair__area {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin: 0 0 2.5rem;
+  color: #555555;
+  text-align: center;
+}
+/* A panel too narrow to fit the name between its circles puts it above the pair, over the join. */
+@container (max-width: 619px) {
+  .df-pair__area {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+  }
+  .df-pair__line,
+  .df-side__name { grid-row: 2; }
+  .df-side__text { grid-row: 3; }
+}
+
+/* "Skip to what you get": out of sight until the keyboard reaches it. */
+.df-track__skip {
+  position: absolute;
+  top: 4.75rem;
+  left: max(var(--side), calc((100% - 1238px) / 2));
+  z-index: 2;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.df-track__skip:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* Pinned. */
+@media (min-width: 1100px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  /* Eight windows (Mel, 2026-12-15, "too fast, I can barely keep up"; it was four). One pair gets a little over a
+     window of scrolling, not half of one, and rests in place for a fifth of it (ForceTrack.tsx), so a reader can
+     read it. The list slides about 1.4 times as fast as the scroll, at its quickest 1.7 (it was 2.7). */
+  .df-track {
+    height: 800svh;
+  }
+  .df-track__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    justify-content: flex-start;
+    /* Clipped, not hidden: a hidden box can still be scrolled sideways when a button inside it takes focus. */
+    overflow: clip;
+    /* Under the nav bar, with room for the skip link; a little air at the foot. */
+    padding-block: calc(4.75rem + 2rem) 2rem;
+  }
+  .df-track__view {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-height: 0;
+    margin-top: 0;
+  }
+  .df-track__list {
+    /* The circles give way to short windows, down to 160px. 540px is what the rest of the frame needs: the padding, the
+       heading with its four-line definition (it was 500px when the definition was three lines, 2026-12-15), the line and
+       the first pair's text. Windows 780px tall and over keep the full 240px. */
+    --circle: clamp(160px, calc(100svh - 540px), 240px);
+    flex-direction: row;
+    gap: var(--gap);
+    width: 100%;
+    padding-inline: var(--left) 0;
+    /* Transforms only: the list slides left by whole panels as --p runs from 0 to 1. */
+    transform: translate3d(calc(var(--p, 0) * var(--steps) * -1 * (var(--pw) + var(--gap))), 0, 0);
+    will-change: transform;
+  }
+  .df-panel {
+    flex: 0 0 var(--pw);
+  }
+
+  /* The scroll value drives the fill here. --d is how far the pair is from its resting place (0 when it rests, minus
+     one a whole panel before it, plus one a whole panel after); --t is 0 well before the pair rests, rises to 1 as it
+     arrives and stays 1. In the descent ForceTrack.tsx writes --t itself, from the pair's place on the screen. */
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .df-pair {
+      --d: calc(var(--p, 0) * var(--steps) - var(--i, 0));
+      --t: clamp(0, 1 + var(--d) / 0.8, 1);
+    }
+  }
+}
+
+/* The scroll fill (Mel, 2026-12-15), in both layouts that move: red flows through each pair as it passes the reading
+   position and reverses when the reader scrolls back. Three parts, in order: the first circle fills from the line
+   side, the line fills with a red dot at its head, the second circle fills. --t is how far the pair has come, 0 to 1:
+   each part has its own window of it, so the red only ever runs one way (left to right on the desktop and tablets, top
+   to bottom on a phone) and stays filled behind the reader. Only where the browser can do the sums (color-mix);
+   elsewhere nothing is lit. Never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    /* No distance until something says otherwise: the pinned rule above and the script's inline --t both win over this
+       (:where has no weight), so a pair with neither is simply not lit. */
+    :where(.df-pair) {
+      --t: 0;
+    }
+    .df-pair {
+      --c1: clamp(0, var(--t) / 0.3, 1);
+      --l: clamp(0, (var(--t) - 0.25) / 0.5, 1);
+      --c2: clamp(0, (var(--t) - 0.7) / 0.3, 1);
+    }
+    /* Each circle's own share of the fill, and the round front it makes: a circle that grows from the line side. */
+    .df-side--1 .df-side__name {
+      --c: var(--c1);
+    }
+    .df-side--2 .df-side__name {
+      --c: var(--c2);
+    }
+    .df-side__name::after {
+      clip-path: circle(calc(var(--c) * 101%) at var(--fx) var(--fy, 50%));
+    }
+    /* The name turns white once the fill has covered it (the round front reaches the far edge of the name last, at about
+       0.83 of the way), and the ring goes red with the fill. */
+    .df-side__name:not([aria-pressed="true"]) {
+      color: color-mix(in srgb, #ffffff calc(clamp(0, (var(--c) - 0.85) / 0.15, 1) * 100%), #111111);
+      border-color: color-mix(in srgb, #ca3726 calc(var(--c) * 100%), #111111);
+    }
+    .df-pair__line::before {
+      clip-path: inset(0 calc((1 - var(--l)) * 100%) 0 0);
+    }
+    /* The dot rides the head of the fill (100cqw is the line's own width) and is biggest half way along. Moved by
+       transform, not by left. */
+    .df-pair__dot {
+      transform: translateX(calc(var(--l) * 100cqw)) scale(calc(4 * var(--l) * (1 - var(--l))));
+    }
+    /* The scroll drives these, so a transition would only lag behind it. */
+    .df-side__name:not([aria-pressed="true"]) {
+      transition: none;
+    }
+    /* A pick keeps its own circle and the line lit (they are the same red as the pick, so nothing flickers when the
+       scroll lets go). The other side gives its red back over the same 300ms the pick takes, so the pick reads as
+       the one that is chosen even when the pair rests lit. */
+    .df-pair[data-pick="1"] .df-side--2 .df-side__name:not([aria-pressed="true"]),
+    .df-pair[data-pick="2"] .df-side--1 .df-side__name:not([aria-pressed="true"]) {
+      color: #111111;
+      border-color: #111111;
+      transition: color var(--pick-ms) var(--pick-ease), border-color var(--pick-ms) var(--pick-ease);
+    }
+    .df-pair[data-pick="1"] .df-side--2 .df-side__name::after,
+    .df-pair[data-pick="2"] .df-side--1 .df-side__name::after {
+      clip-path: circle(0% at var(--fx) var(--fy, 50%));
+      transition: clip-path var(--pick-ms) var(--pick-ease);
+    }
+  }
+}
+
+/* Phones (under 640px): a vertical pair. The first circle with its description beside it, a line long enough to carry
+   the fill and its dot, the second circle with its description. The red is the same, turned a quarter: the first
+   circle fills from its bottom edge, the line fills downwards, the second circle fills from its top edge. The names
+   and descriptions are at body size (ForceTrack.tsx): the larger size does not fit a 128px circle. */
+@media (max-width: 639px) {
+  .df-track__list {
+    --circle: 128px;
+    --line: 56px;
+    gap: 3.5rem;
+  }
+  .df-pair {
+    grid-template-columns: var(--circle) 1fr;
+    grid-template-rows: auto auto var(--line) auto;
+    column-gap: 1.25rem;
+    row-gap: 0;
+    align-items: center;
+  }
+  .df-pair__area {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: end;
+    margin: 0 0 1rem;
+    text-align: left;
+  }
+  .df-side--1 .df-side__name {
+    grid-column: 1;
+    grid-row: 2;
+    --fx: 50%;
+    --fy: 100%;
+  }
+  .df-side--1 .df-side__text {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .df-side--2 .df-side__name {
+    grid-column: 1;
+    grid-row: 4;
+    --fx: 50%;
+    --fy: 0%;
+  }
+  .df-side--2 .df-side__text {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .df-side__text {
+    max-width: none;
+  }
+  .df-pair__line {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    align-self: stretch;
+    width: 1px;
+    height: var(--line);
+    container-type: normal;
+  }
+  /* A pick's fill runs down the line from the picked circle, or up from the one below. */
+  .df-pair__line::after {
+    inset: 0 -0.5px;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .df-pair[data-from="2"] .df-pair__line::after {
+    transform-origin: bottom;
+  }
+  .df-pair[data-pick] .df-pair__line::after {
+    transform: scaleY(1);
+  }
+  .df-pair__line::before {
+    inset: 0 -0.5px;
+    clip-path: inset(0 0 100% 0);
+  }
+  .df-pair__dot {
+    top: 0;
+    left: 50%;
+    margin: -5.5px 0 0 -5.5px;
+  }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .df-pair__line::before {
+      clip-path: inset(0 0 calc((1 - var(--l)) * 100%) 0);
+    }
+    .df-pair__dot {
+      transform: translateY(calc(var(--l) * var(--line))) scale(calc(4 * var(--l) * (1 - var(--l))));
+    }
+  }
+}

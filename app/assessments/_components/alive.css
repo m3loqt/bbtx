@@ -1,0 +1,189 @@
+/* The two assets play their drawing once, when they scroll into view (Mel, 2026-12-15).
+
+   A3, the report page, is marked up the way a client marks up their own report, in reading order: the highlighter
+   sweeps its two lines, the pen loops "proven", the underline runs its three lines, and the margin note is pencilled in
+   top to bottom. A4, the week map, draws each group in turn (its task rules, then the curves into the force), the
+   force's dot lands, its name is written on, and then the dashed lines drift towards the force, slowly, for as long
+   as the map is on screen.
+
+   Only things that are drawn move: a background growing, a clip opening, a stroke sweeping, a dot scaling. Nothing
+   fades. StagedFigure.tsx sets data-stage (absent = plain and finished, armed = waiting, shown = playing) and
+   data-flow. Unlayered, so it beats Tailwind's utilities; it never sets a font size or a family. */
+
+@property --df-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
+[data-stage] {
+  --ease-draw: cubic-bezier(0.45, 0, 0.25, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- A3: the report page --------------------------------------------------------------------------------- */
+
+/* The highlighter: its background grows from the left, line by line (the mark's box is sliced, so the two lines are
+   one long strip and the second starts where the first ends). */
+[data-stage="armed"] .df-report mark {
+  background-size: 0% 100%;
+}
+[data-stage="shown"] .df-report mark {
+  background-size: 100% 100%;
+  transition: background-size 1500ms var(--ease-draw) 400ms;
+}
+
+/* The pencilled loop is drawn round its word, clockwise from the left, by a conic mask that opens. */
+[data-stage] .df-report__circled svg {
+  -webkit-mask-image: conic-gradient(from 270deg at 50% 50%, #000 0deg, #000 var(--df-sweep), transparent calc(var(--df-sweep) + 10deg));
+  mask-image: conic-gradient(from 270deg at 50% 50%, #000 0deg, #000 var(--df-sweep), transparent calc(var(--df-sweep) + 10deg));
+}
+[data-stage="armed"] .df-report__circled svg {
+  --df-sweep: -12deg;
+}
+[data-stage="shown"] .df-report__circled svg {
+  --df-sweep: 360deg;
+  transition: --df-sweep 1000ms var(--ease-draw) 2200ms;
+}
+
+/* The underline runs its three lines. */
+[data-stage="armed"] .df-report__underlined {
+  background-size: 0% 1.5px;
+}
+[data-stage="shown"] .df-report__underlined {
+  background-size: 100% 1.5px;
+  transition: background-size 2000ms var(--ease-draw) 3500ms;
+}
+
+/* The margin note is pencilled in from the top, rule and words together. */
+[data-stage="armed"] .df-report__note {
+  clip-path: inset(0 0 100% 0);
+}
+[data-stage="shown"] .df-report__note {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1300ms var(--ease-draw) 4700ms;
+}
+
+/* ---- A4: the week map ------------------------------------------------------------------------------------ */
+
+/* Each group starts 500ms after the one above (--g is its number); a task's rule follows its neighbour by 120ms (--t). */
+[data-stage] .df-map__rule,
+[data-stage] .df-map__curves,
+[data-stage] .df-map__force-name {
+  --stagger: calc(var(--g, 0) * 500ms);
+}
+
+/* The task rules and the curves are wiped open from the left, the rule first and the curve taking over where it ends. */
+[data-stage="armed"] .df-map__rule {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+[data-stage="shown"] .df-map__rule {
+  clip-path: inset(-4px -4px -4px -4px);
+  transition: clip-path 800ms var(--ease-draw) calc(var(--stagger) + var(--t, 0) * 120ms);
+}
+[data-stage="armed"] .df-map__curves {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+[data-stage="shown"] .df-map__curves {
+  clip-path: inset(-4px -4px -4px -4px);
+  transition: clip-path 900ms var(--ease-draw) calc(var(--stagger) + 600ms);
+}
+
+/* The force's dot lands, then its name is written on. */
+[data-stage="armed"] .df-map__force::before {
+  transform: scale(0);
+}
+[data-stage="shown"] .df-map__force::before {
+  transform: none;
+  transition: transform 500ms var(--ease-settle) calc(var(--g, 0) * 500ms + 1300ms);
+}
+[data-stage="armed"] .df-map__force-name {
+  clip-path: inset(-4px 100% -4px 0);
+}
+[data-stage="shown"] .df-map__force-name {
+  clip-path: inset(-4px -4px -4px 0);
+  transition: clip-path 700ms var(--ease-draw) calc(var(--stagger) + 1450ms);
+}
+
+/* On a phone (below 600px) the same drawing turned downward (mobile plan, step 2): a group's lines are wiped open from the
+   top, so each task's line is drawn from its words down into the dot, then the dot lands and the name is written on,
+   on the same clock as the wide map. Each group's lines are one SVG, so the wipe is one clip. */
+[data-stage] .df-week__lines,
+[data-stage] .df-week__force-name {
+  --stagger: calc(var(--g, 0) * 500ms);
+}
+[data-stage="armed"] .df-week__lines {
+  clip-path: inset(-4px -4px 100% -4px);
+}
+[data-stage="shown"] .df-week__lines {
+  clip-path: inset(-4px -4px -4px -4px);
+  transition: clip-path 1100ms var(--ease-draw) var(--stagger);
+}
+[data-stage="armed"] .df-week__force::before {
+  transform: scale(0);
+}
+[data-stage="shown"] .df-week__force::before {
+  transform: none;
+  transition: transform 500ms var(--ease-settle) calc(var(--g, 0) * 500ms + 1300ms);
+}
+[data-stage="armed"] .df-week__force-name {
+  clip-path: inset(-4px 100% -4px 0);
+}
+[data-stage="shown"] .df-week__force-name {
+  clip-path: inset(-4px -4px -4px 0);
+  transition: clip-path 700ms var(--ease-draw) calc(var(--stagger) + 1450ms);
+}
+
+/* The dashed lines are the energy that may shrink, so they are the only thing that keeps moving: they drift towards
+   the force, about 8px a second, one group after another once it is drawn, and only while the map is on screen. The
+   offset is one dash period (5 on, 5 off), so the loop has no seam. */
+@keyframes df-drift {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+[data-flow="on"] .df-map__task[data-ai] .df-map__rule line,
+[data-flow="on"] .df-map__curves path[data-ai],
+[data-flow="on"] .df-week__lines path[data-ai] {
+  animation: df-drift 1250ms linear infinite calc(var(--g, 0) * 500ms + 2400ms);
+}
+[data-flow="on"] .df-map__sample line {
+  animation: df-drift 1250ms linear infinite 2400ms;
+}
+
+/* Reduced motion and print: finished, still. (JavaScript does not arm the figure in either case; this covers a
+   preference changed while the page is open.) */
+@media (prefers-reduced-motion: reduce), print {
+  [data-stage] .df-report mark {
+    background-size: 100% 100% !important;
+  }
+  [data-stage] .df-report__underlined {
+    background-size: 100% 1.5px !important;
+  }
+  [data-stage] .df-report__circled svg {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  [data-stage] .df-report__note,
+  [data-stage] .df-map__rule,
+  [data-stage] .df-map__curves,
+  [data-stage] .df-map__force-name,
+  [data-stage] .df-week__lines,
+  [data-stage] .df-week__force-name {
+    clip-path: none !important;
+  }
+  [data-stage] .df-map__force::before,
+  [data-stage] .df-week__force::before {
+    transform: none !important;
+  }
+  [data-stage] *,
+  [data-stage] *::before {
+    transition: none !important;
+  }
+  [data-flow] .df-map__rule line,
+  [data-flow] .df-map__curves path,
+  [data-flow] .df-week__lines path,
+  [data-flow] .df-map__sample line {
+    animation: none !important;
+  }
+}

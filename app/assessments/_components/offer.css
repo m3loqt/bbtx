@@ -1,0 +1,21 @@
+/*
+ * "What you get" from 1024px (Mel, 2026-12-15). The picture and the text are one group, centred on the page, with the same
+ * margin on both sides, and the text sits close to the picture (56px), in a column wider than the 1238px container gives:
+ *
+ *   - an earlier version ran the picture to the page's left edge so that the text could be wider ("match the side margin of
+ *     the image to the section above"); it left the group off-centre and, once the text was centred in its column, a 270px
+ *     gap between picture and text. Mel: "it is not centered anymore", "why is the image on the far left side".
+ *
+ * Side margin 53px (the nav's smallest). The group is at most 660 + 56 + 760px wide and is centred above that, so on a
+ * 1920px page the margin on each side is 222px; at 1440px it is 53px and the picture and the text are 639px each.
+ */
+@media (min-width: 1024px) {
+  .df-offer__grid {
+    --img: min(660px, calc(50% - 28px));
+    grid-template-columns: var(--img) minmax(0, 1fr);
+    column-gap: 56px;
+    padding-inline: 53px;
+    max-width: calc(660px + 56px + 760px + 106px);
+    margin-inline: auto;
+  }
+}
