@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://www.bbtx.ai",
   },
+  // Business-profile ownership check. The service issues a tag that expires
+  // after 24 hours; once the profile is verified the tag can be removed.
+  other: {
+    "business-profile-verification": "ZLltq9EGa7ILrmpf3InFSqtay5L7wvjh6-awxJxc9a4",
+  },
 };
 
 // WebSite + Organization are emitted once by the root layout (lib/seo/schema.ts);
