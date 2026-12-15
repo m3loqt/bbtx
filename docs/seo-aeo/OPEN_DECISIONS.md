@@ -176,3 +176,13 @@ Neither is being reproduced on bbtx.ai (`/courses` gets fresh, accurate copy for
 - **Consequence of inaction:** Gumroad checkout pages keep describing the wrong product to buyers who click through from bbtx.ai — a real buyer-facing accuracy problem, independent of anything in this repo.
 - **Owner:** Grant (Gumroad account access).
 - **Blocks:** Nothing in this repo — informational, flagged so bbtx.ai copy isn't drafted from the broken source.
+
+## OPEN-012 — Driving Forces: TTI relationship and wording, and how it differs from Personal Assessment & Coaching
+
+**Status: OPEN. Owner: Grant (facts), Mel (positioning). Raised 2026-12-15 by the Driving Forces SEO pass (`docs/seo-aeo/DRIVING_FORCES_SEO_REVIEW_2026-12-15.md`, section 9).**
+
+- **Confirmed by Mel, 2026-12-15 (not yet in writing from Grant):** Dr. Grant Tate personally conducts every assessment debrief; his designation is "Certified Assessment Specialist"; TTI Success Insights is the assessment's developer. These are on the local draft page and the collection page.
+- **Not confirmed:** the licensing arrangement with TTI, TTI's own credential terms, and whether the designation may sit beside TTI's instrument in public metadata. Recommended default until Grant answers: name TTI only as the developer, claim no partnership, certification, accreditation or licence, and keep the designation off the live `/team/grant` profile and out of structured data.
+- **Overlap:** the live Personal Assessment & Coaching offering (four areas including 12 Driving Forces, two 60-minute sessions, $599) and the proposed standalone Driving Forces engagement were near-identical on price and format. **Update 2026-12-15 (Mel):** the standalone is now proposed at $299 with one 60-minute private debrief with Grant, and the draft page shows the live engagement as an inset with a link to it. Still for Grant: approve the $299 and the single debrief. The inset is now one sentence (Mel, 2026-12-15) that states no price, session count or facilitator, so the earlier question about "with Grant" no longer touches it; it does not name "Workplace Competencies", which the live page does not name either. Do not change the live offering to manufacture a difference.
+- **Blocks:** publishing the Driving Forces page (`termsApproved`, `draftCopyApproved`), adding `offers` to its Service schema, and any change to the live `/team/grant` profile.
+- **Evidence:** TTI's assessment page (updated 3 August 2026) and sample report PDF, read 2026-12-15; the live Personal Assessment & Coaching page.
