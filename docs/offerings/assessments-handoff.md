@@ -1,7 +1,27 @@
 # ASM-001: Assessments collection and 12 Driving Forces page
 
-**Status:** step 4 (assets A3 and A4) of the Driving Forces rework plan ready for Mel's review (2026-12-12). Draft only.
-Branch `next/assessments`, uncommitted, not deployed.
+**Status: PUBLISHED on 2026-12-15 by Mel's decision ("yes, publish both pages and push"), with checks still open.** Both
+`ASSESSMENT_STATUS` values are `"published"` and the code is on `main` (the checks below were not all met; see "Published with
+open checks"). The notes after it are the build history and are still accurate for how the page is made.
+
+## Published with open checks (2026-12-15)
+
+Mel asked for both pages to be published although these were unmet, after being told what that meant. Nothing was approved on
+Grant's behalf: the flags that record his approval (`termsApproved`, `draftCopyApproved`, `hero.imageApproved`,
+`hero.photoConfirmed`, `included.image.approved`) are all still `false`, and `DRIVING_FORCES.publishOverride` in
+`lib/assessments/assessments.ts` names the eight open checks. A test compares that list with the real state, so it cannot go
+stale: meet a check, delete its name; a new open check fails the test.
+
+What is live and unconfirmed: the proposed fee **$299**, the single **60-minute debrief with Grant** and the "within one
+business day" reply are shown as plain facts (the dotted underline exists only on the local draft); the hero booklet and the
+"What you get" report picture are mockups (the second carries TTI's logo and invented scores; both alt texts say "Design
+mockup", and the page links to TTI's official sample report); the social card is the photo of the man in glasses, unconfirmed.
+Open for the TTI relationship and wording: OPEN-012. Published pages are indexable, are in `sitemap.xml`, and appear in the nav
+panel, the footer, the coaching page and the contact form's inquiry list.
+
+To take both pages down: set both statuses in `lib/assessments/status.ts` back to `"draft"` (the routes return 404 and every
+link, sitemap entry and form option disappears), and restore `publishOverride` only if the test asks for it. Google may keep
+the URLs for a while; a removal request in Search Console speeds that up.
 
 | Field | Value |
 |---|---|
@@ -10,7 +30,7 @@ Branch `next/assessments`, uncommitted, not deployed.
 | Owner | Claude (build), Mel (review), Grant (facts and approvals) |
 | Automation class | Code and copy drafted by Claude; every business fact needs a person |
 | Dependencies | The facts listed under "Before publishing" |
-| Rollback | Nothing is live. To discard: drop the branch's uncommitted changes. After publishing: set both statuses back to `draft` |
+| Rollback | Set both statuses in `lib/assessments/status.ts` back to `draft` (published 2026-12-15) |
 
 ## Viewing it
 

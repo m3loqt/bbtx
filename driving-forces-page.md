@@ -2,6 +2,8 @@
 
 Read this with `DESIGN.md`. It sets the final sections, copy, assets and build order for the 12 Driving Forces assessment page.
 
+**Published 2026-12-15 (Mel: "yes, publish both pages and push") with checks still open.** Everything marked [Draft] below is live and is still waiting for Grant's approval; so are the proposed terms, the two mockup images and the social-card photo (see `DRIVING_FORCES.publishOverride` and OPEN-013). Take it down by setting both statuses in `lib/assessments/status.ts` back to `draft`.
+
 Markers used below:
 - **[Draft]** copy that needs Grant's approval before it goes live.
 - **[Confirm]** a fact or commercial term that stays a visible draft placeholder until confirmed. Never fill these in from guesses.
