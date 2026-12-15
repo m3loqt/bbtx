@@ -32,6 +32,13 @@
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   --radius: 0.625rem;
+  /* DESIGN.md type scale: 390 to 1440px viewport, 18 to 19px base, ratio 1.2 to 1.25. Use no other sizes. */
+  --step--1: clamp(0.9375rem, 0.9329rem + 0.019vw, 0.95rem);
+  --step-0: clamp(1.125rem, 1.1018rem + 0.0952vw, 1.1875rem);
+  --step-1: clamp(1.35rem, 1.3001rem + 0.2048vw, 1.4844rem);
+  --step-3: clamp(1.944rem, 1.8046rem + 0.5719vw, 2.3193rem);
+  --step-4: clamp(2.3328rem, 2.1224rem + 0.863vw, 2.8992rem);
+  --step-6: clamp(3.3592rem, 2.9244rem + 1.784vw, 4.53rem);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -338,6 +345,28 @@ body::before {
   min-width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
+}
+
+/* Accordion (DESIGN.md): opens and closes in 180ms where the browser can animate to an automatic
+   height, and at once where it cannot. */
+.kit-accordion details {
+  interpolate-size: allow-keywords;
+}
+
+.kit-accordion details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 180ms ease, content-visibility 180ms allow-discrete;
+}
+
+.kit-accordion details[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-accordion details::details-content {
+    transition: none;
+  }
 }
 
 /* Engagements popup (app/components/engagements-popup). Every rule is scoped to a .promo-* class, so
