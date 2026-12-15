@@ -118,3 +118,15 @@ test("Close is an X at the top right, not a text button", () => {
   assert.match(form, /<X className=/);
   assert.doesNotMatch(form, />\s*Close\s*</, "no text Close button");
 });
+
+test("opening the phone menu while scrolled down does not slide the bar up from the bottom of the page (Mel, 2026-12-15)", () => {
+  const nav = read(NAV);
+  // The menu freezes the body, which sets the scroll position back to 0. Framer Motion adds the page scroll to every
+  // `layout` box, so the bar's page position seemed to change by the whole scroll distance and it animated up from the
+  // bottom of the page. A fixed motion element with `layoutScroll` is a scroll root, so the bar is measured in the window.
+  assert.match(nav, /<motion\.div layoutScroll className="fixed left-0 right-0 top-0 z-50 w-full /);
+  assert.equal((nav.match(/<motion\.div layoutScroll/g) ?? []).length, 1);
+  // The wrapper is closed by a matching tag, and the bar inside it still uses `layout` for its own morph.
+  assert.match(nav, /<\/motion\.div>\s*\);\s*\}\s*$/);
+  assert.match(nav, /<motion\.header\s+layout\b/);
+});

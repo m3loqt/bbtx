@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { SubscribeModal } from "@/app/components/SubscribeModal";
 import { altFor } from "@/lib/seo/image-alt";
+import { SHOW_ASSESSMENTS } from "@/lib/assessments/status";
 
 const USEFUL_LINKS = [
   { label: "About Us", href: "/about" },
@@ -26,6 +27,7 @@ const SERVICES_LINKS = [
 const RESOURCES_LINKS = [
   { label: "Digital Twin Snapshot", href: "/digital-twin-snapshot" },
   { label: "Whitepapers", href: "/whitepapers" },
+  ...(SHOW_ASSESSMENTS ? [{ label: "Assessments", href: "/assessments" }] : []),
   { label: "1:1 Coaching", href: "/coaching" },
   { label: "Courses", href: "/courses" },
   { label: "Articles", href: "https://chaoticconfluence.substack.com", external: true },

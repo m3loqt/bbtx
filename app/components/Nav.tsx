@@ -9,10 +9,14 @@ import {
   ClipboardCheck,
   Compass,
   FileText,
+  Flame,
   GraduationCap,
+  Layers,
+  MessagesSquare,
   PenLine,
   Radar,
   Route,
+  Scale,
   ScanSearch,
   UserSearch,
   UsersRound,
@@ -21,10 +25,13 @@ import {
 import { ArrowUpRight, ChevronDown } from "./ArrowIcon";
 import { ContactModal } from "./ContactModal";
 import { RemoteCoverImage } from "./RemoteCoverImage";
+import { KeepAiEnabled } from "./KeepAiEnabled";
 import { MENU_ENGAGEMENTS_LABEL, MENU_ENGAGEMENT_LINKS, MENU_FEATURE } from "@/lib/offerings/menu-links";
 import { SiSubstack, SiLinkedin, SiGumroad } from "react-icons/si";
 import { FaMediumM } from "react-icons/fa";
 import { altFor } from "@/lib/seo/image-alt";
+import { SHOW_ASSESSMENTS, SHOW_DRIVING_FORCES } from "@/lib/assessments/status";
+import { ASSESSMENT_CATALOGUE, ASSESSMENT_MENU_FEATURE, COMING_SOON, type CatalogueEntry } from "@/lib/assessments/catalogue";
 
 const NAV_TRANSITION = { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
 // Colour changes that come from opening or closing a menu are quick; the bar's
@@ -44,14 +51,19 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 // "Consulting Services" to tell it apart from the separate Coaching link. The URL and the service taxonomy do not change.
 const navLinks: { label: string; display?: string; hasDropdown: boolean; href?: string }[] = [
   { label: "Services", display: "Consulting Services", hasDropdown: true },
+  ...(SHOW_ASSESSMENTS ? [{ label: "Assessments", hasDropdown: true }] : []),
   { label: "Coaching", hasDropdown: false, href: "/coaching" },
   { label: "Resources", hasDropdown: true },
   { label: "About", hasDropdown: false, href: "/about" },
 ];
 
+// A fifth link only fits between 1024 and 1279px if the bar is set a little tighter there.
+const TIGHT = SHOW_ASSESSMENTS;
+
 const MOBILE_NAV_LINKS: { label: string; display?: string; hasDropdown?: boolean; href?: string }[] = [
   { label: "Home", href: "/" },
   { label: "Services", display: "Consulting Services", hasDropdown: true },
+  ...(SHOW_ASSESSMENTS ? [{ label: "Assessments", hasDropdown: true }] : []),
   { label: "Coaching", href: "/coaching" },
   { label: "About", href: "/about" },
   { label: "Resources", hasDropdown: true },
@@ -64,9 +76,28 @@ const MOBILE_SOCIAL_LINKS = [
   { label: "Gumroad", href: "https://chaoticconfluence.gumroad.com/", Icon: SiGumroad },
 ];
 
-type DropdownItem = { title: string; description: string; href: string; Icon: LucideIcon };
+/** An item without an `href` is announced as coming soon and is not a link. */
+type DropdownItem = { title: string; description: string; href?: string; Icon: LucideIcon };
+
+const ASSESSMENT_ICONS: Record<CatalogueEntry["slug"], LucideIcon> = {
+  "driving-forces": Flame,
+  disc: MessagesSquare,
+  acumen: Scale,
+  "workplace-competencies": Layers,
+};
 
 const DROPDOWNS: Record<string, DropdownItem[]> = {
+  // Listed only while the assessment pages can be seen (lib/assessments/status.ts).
+  ...(SHOW_ASSESSMENTS
+    ? {
+        Assessments: ASSESSMENT_CATALOGUE.map(({ slug, name, menuText, path }) => ({
+          title: name,
+          description: menuText,
+          href: SHOW_DRIVING_FORCES ? path : undefined,
+          Icon: ASSESSMENT_ICONS[slug],
+        })),
+      }
+    : {}),
   Resources: [
     {
       title: "Courses",
@@ -146,6 +177,8 @@ const DROPDOWNS: Record<string, DropdownItem[]> = {
 // then (or if that fails) it shows the built-in card below, so it is never empty.
 type ExploreCard = {
   title: string;
+  /** Set in place of a picture: the card is then a dark panel carrying this question. */
+  question?: string;
   excerpt: string;
   category: string | null;
   /** A site path ("/offerings/x.webp") or an https URL of a blog cover. */
@@ -183,6 +216,8 @@ const MENU_META: Record<
     allLabel: string;
     allHref: string;
     exploreCta: string;
+    /** Also put "All ..." at the foot of the phone menu's list. */
+    allOnPhone?: boolean;
     /** A fixed card. Without one, the menu shows the latest article from /api/nav-explore. */
     feature?: ExploreCard;
     /** Links beside "All ..." in the panel's bottom row. */
@@ -203,11 +238,45 @@ const MENU_META: Record<
     allHref: "/resources",
     exploreCta: "Read the article",
   },
+  // No panel at all, and so no links in the HTML, while the pages are hidden.
+  ...(SHOW_ASSESSMENTS
+    ? {
+        Assessments: {
+          panelId: "nav-panel-assessments",
+          allLabel: "All assessments",
+          allHref: "/assessments",
+          allOnPhone: true,
+          exploreCta: ASSESSMENT_MENU_FEATURE.cta,
+          feature: {
+            title: ASSESSMENT_MENU_FEATURE.title,
+            question: ASSESSMENT_MENU_FEATURE.question,
+            excerpt: "",
+            category: null,
+            image: null,
+            href: ASSESSMENT_MENU_FEATURE.href,
+          },
+        },
+      }
+    : {}),
 };
 
 /** One service or resource: its icon beside the name, the description under it. */
 function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => void }) {
   const { Icon } = item;
+  if (!item.href) {
+    return (
+      <div className="-mx-4 row-span-2 grid grid-rows-subgrid px-4 py-3.5">
+        <span className="flex items-start gap-3">
+          <Icon className="mt-px h-5 w-5 shrink-0 text-[#999999]" strokeWidth={1.5} aria-hidden />
+          <span className="text-[15px] font-medium leading-snug text-[#666666]">{item.title}</span>
+        </span>
+        <span className="mt-2 block text-balance text-[13.5px] leading-relaxed text-[#666666]">
+          <KeepAiEnabled>{item.description}</KeepAiEnabled>
+          <span className="mt-2 block font-medium">{COMING_SOON}</span>
+        </span>
+      </div>
+    );
+  }
   return (
     <a
       href={item.href}
@@ -222,12 +291,29 @@ function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => 
         <span className="text-[15px] font-medium leading-snug text-[#111111]">{item.title}</span>
       </span>
       {/* text-balance evens the lines out, so a description never ends on a lone word. */}
-      <span className="mt-2 block text-balance text-[13.5px] leading-relaxed text-[#666666]">{item.description}</span>
+      <span className="mt-2 block text-balance text-[13.5px] leading-relaxed text-[#666666]">
+        <KeepAiEnabled>{item.description}</KeepAiEnabled>
+      </span>
     </a>
   );
 }
 
 function ExploreLink({ card, cta, onNavigate }: { card: ExploreCard; cta: string; onNavigate: () => void }) {
+  if (card.question) {
+    return (
+      <a
+        href={card.href}
+        onClick={onNavigate}
+        className="group block rounded-lg bg-[#161616] p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726]"
+      >
+        <p className="text-balance text-[18px] font-medium leading-snug">
+          <KeepAiEnabled>{card.question}</KeepAiEnabled>
+        </p>
+        <p className="mt-3 text-pretty text-[13.5px] leading-relaxed text-white/70">{card.title}</p>
+        <span className="mt-4 inline-block text-[13.5px] font-medium underline decoration-white/35 underline-offset-4 group-hover:decoration-white">{cta}</span>
+      </a>
+    );
+  }
   return (
     <a
       href={card.href}
@@ -373,7 +459,9 @@ function MegaPanel({
   );
 }
 
-type NavProps = { heroTheme?: "dark" | "light"; instantFloat?: boolean };
+// alwaysFloat: the bar is the white floating card from the first paint, never the transparent bar over the hero
+// (Mel, 2026-12-15, the Driving Forces page, whose hero image runs to the top of the window). Off by default.
+type NavProps = { heroTheme?: "dark" | "light"; instantFloat?: boolean; alwaysFloat?: boolean };
 
 // reducedMotion="user" makes framer-motion skip transform/layout animations
 // (the bar's morph on scroll) for visitors who ask the OS for less motion.
@@ -385,7 +473,7 @@ export function Nav(props: NavProps) {
   );
 }
 
-function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
+function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = false }: NavProps) {
   // Which desktop mega menu is open. Opened/closed by click, Enter or Space on
   // its trigger button (WAI-ARIA "disclosure navigation" pattern) — never by
   // hover, so keyboard, touch and pointer users all get the same behavior.
@@ -395,6 +483,8 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
   const focusPanelOnOpen = useRef(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactInquiry, setContactInquiry] = useState<string | undefined>(undefined);
+  // Set when the button that opened the form should be echoed as its heading.
+  const [contactTitle, setContactTitle] = useState<string | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [overHero, setOverHero] = useState(false);
@@ -419,6 +509,9 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
   const dark = mobileOpen || (overHero && heroTheme === "dark" && !panelOpen);
 
   useIsomorphicLayoutEffect(() => {
+    // alwaysFloat: overHero starts false and stays false, so the bar is the floating card at every scroll position.
+    if (alwaysFloat) return;
+
     // Short-hero pages (e.g. blog posts) don't have enough room for the
     // usual "stay transparent until you scroll past the hero" behavior —
     // it reads as the nav lingering awkwardly close to the content below.
@@ -442,7 +535,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [instantFloat]);
+  }, [instantFloat, alwaysFloat]);
 
   const closeMenu = () => setOpenMenu(null);
   const closeContact = () => setContactOpen(false);
@@ -564,7 +657,9 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
     const openContact = (e: Event) => {
       setMobileOpen(false);
       setOpenMenu(null);
-      setContactInquiry((e as CustomEvent<{ inquiry?: string }>).detail?.inquiry);
+      const detail = (e as CustomEvent<{ inquiry?: string; title?: string }>).detail;
+      setContactInquiry(detail?.inquiry);
+      setContactTitle(detail?.title);
       setContactOpen(true);
     };
     window.addEventListener("openContact", openContact);
@@ -580,7 +675,11 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
   const triggerFocusRing = dark ? "focus-visible:outline-white" : "focus-visible:outline-[#ca3726]";
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-50 w-full px-3 pt-2.5 sm:px-6 sm:pt-[18px] lg:px-8">
+    // A motion element with `layoutScroll`, and fixed to the window, tells Framer Motion that the bar inside it does not
+    // move with the page. Without it, opening the phone menu (which freezes the body and so sets the scroll position
+    // back to 0) read as the bar's page position changing by the whole scroll distance, and the bar slid up from the
+    // bottom of the page; closing it slid the bar down the same way (Mel, 2026-12-15).
+    <motion.div layoutScroll className="fixed left-0 right-0 top-0 z-50 w-full px-3 pt-2.5 sm:px-6 sm:pt-[18px] lg:px-8">
       {/* A veil over the page while a panel is open, so a white panel still separates from
           a white page. For a desktop menu it is faint and ignores the pointer (a click
           outside closes the menu through the pointerdown listener above). For the contact
@@ -623,7 +722,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
               borderBottomLeftRadius: PAINT,
               borderBottomRightRadius: PAINT,
             }}
-            className={`flex items-center justify-between gap-3 rounded-lg border px-2.5 py-2 sm:gap-6 sm:px-4 sm:py-3.5 lg:gap-8 lg:px-5`}
+            className={`flex items-center justify-between gap-3 rounded-lg border px-2.5 py-2 sm:gap-6 sm:px-4 sm:py-3.5 lg:gap-8 lg:px-5 ${TIGHT ? "lg:max-xl:gap-3" : ""}`}
           >
             <a href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Image
@@ -649,12 +748,12 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
               layout
               aria-label="Main"
               transition={NAV_TRANSITION}
-              className={`hidden items-center gap-4 lg:flex lg:gap-5 ${
+              className={`hidden items-center gap-4 lg:flex lg:gap-5 ${TIGHT ? "lg:max-xl:gap-3" : ""} ${
                 overHero ? "absolute left-1/2 -translate-x-1/2 xl:gap-8" : ""
               }`}
             >
               {navLinks.map(({ label, display, hasDropdown, href }) => {
-                const triggerClass = `relative flex items-center gap-1 rounded-sm text-[15px] font-normal focus-visible:outline-2 focus-visible:outline-offset-4 ${triggerFocusRing}`;
+                const triggerClass = `relative flex items-center gap-1 whitespace-nowrap rounded-sm text-[15px] font-normal ${TIGHT ? "lg:max-xl:text-[14px]" : ""} focus-visible:outline-2 focus-visible:outline-offset-4 ${triggerFocusRing}`;
                 const labelEl = (
                   <motion.span
                     layout
@@ -723,7 +822,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                   borderRadius: 8,
                 }}
                 transition={{ ...NAV_TRANSITION, backgroundColor: PAINT, color: PAINT }}
-                className="hidden shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-[15px] font-medium hover:opacity-95 lg:flex"
+                className={`hidden shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-[15px] font-medium hover:opacity-95 lg:flex ${TIGHT ? "lg:max-xl:px-3" : ""}`}
               >
                 Schedule a Consultation
                 <ArrowUpRight className="h-[18px] w-[18px]" />
@@ -774,7 +873,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
           </div>
 
           {/* The contact form: a panel under the bar, like the menus. */}
-          <ContactModal open={contactOpen} onClose={closeContact} defaultInquiry={contactInquiry} />
+          <ContactModal open={contactOpen} onClose={closeContact} defaultInquiry={contactInquiry} title={contactTitle} />
         </div>
       </motion.div>
 
@@ -813,17 +912,34 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                         >
                           <div className="min-h-0 overflow-hidden">
                             <div className="mb-2 pl-1">
-                              {items.map((item) => (
+                              {items.map((item) =>
+                                item.href ? (
+                                  <a
+                                    key={item.title}
+                                    href={item.href}
+                                    onClick={closeMobileMenu}
+                                    className="flex items-center justify-between gap-2 py-1 leading-tight text-lg font-normal text-white/70 transition-colors hover:text-white"
+                                  >
+                                    {item.title}
+                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/40" />
+                                  </a>
+                                ) : (
+                                  <p key={item.title} className="flex items-baseline justify-between gap-2 py-1 text-lg font-normal leading-tight text-white/55">
+                                    {item.title}
+                                    <span className="shrink-0 text-xs text-white/50">{COMING_SOON}</span>
+                                  </p>
+                                ),
+                              )}
+                              {MENU_META[link.label]?.allOnPhone && (
                                 <a
-                                  key={item.title}
-                                  href={item.href ?? "#"}
+                                  href={MENU_META[link.label].allHref}
                                   onClick={closeMobileMenu}
-                                  className="flex items-center justify-between gap-2 py-1 leading-tight text-lg font-normal text-white/70 transition-colors hover:text-white"
+                                  className="mt-2 flex items-center justify-between gap-2 border-t border-white/15 py-2 text-lg font-medium leading-tight text-white"
                                 >
-                                  {item.title}
+                                  {MENU_META[link.label].allLabel}
                                   <ArrowUpRight className="h-4 w-4 shrink-0 text-white/40" />
                                 </a>
-                              ))}
+                              )}
                             </div>
                           </div>
                         </div>
@@ -906,7 +1022,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
                 </a>
                 <button
                   type="button"
-                  onClick={() => { closeMobileMenu(); setContactInquiry(undefined); setContactOpen(true); }}
+                  onClick={() => { closeMobileMenu(); setContactInquiry(undefined); setContactTitle(undefined); setContactOpen(true); }}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-black/10 px-2 py-2.5 text-[13px] font-medium text-[#222222] transition-colors hover:bg-black/5"
                 >
                   Send us a Message
@@ -916,6 +1032,6 @@ function NavInner({ heroTheme = "dark", instantFloat = false }: NavProps) {
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

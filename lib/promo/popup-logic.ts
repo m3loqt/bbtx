@@ -41,6 +41,7 @@ export const CROSSFADE_MS = 400;
  */
 export const EXCLUDED_PATHS = [
   "/offerings",
+  "/assessments",
   "/services",
   "/coaching",
   "/courses",

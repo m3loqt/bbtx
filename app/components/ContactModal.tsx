@@ -16,7 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { trackEvent } from "@/lib/analytics";
-import { ENGAGEMENT_INQUIRY_OPTIONS } from "@/lib/promo/inquiry-labels";
+import { ASSESSMENT_INQUIRY, ENGAGEMENT_INQUIRY_OPTIONS } from "@/lib/promo/inquiry-labels";
+import { SHOW_DRIVING_FORCES } from "@/lib/assessments/status";
 
 const CONTACT_EMAIL = "grant@bbtx.ai";
 const CONTACT_PHONE = "+1 (434) 466-4655";
@@ -27,6 +28,8 @@ type ContactModalProps = {
   onClose: () => void;
   /** Pre-selects the inquiry type, e.g. when opened from a specific service page. */
   defaultInquiry?: string;
+  /** The words of the button that opened the form, used as its heading. */
+  title?: string;
 };
 
 type ContactFormData = {
@@ -47,6 +50,8 @@ const INQUIRY_OPTIONS = [
   "Executive Recruitment Assessment Services",
   // The homepage engagements popup opens this form with one of these pre-selected.
   ...ENGAGEMENT_INQUIRY_OPTIONS,
+  // Listed only while the Driving Forces page itself can be seen.
+  ...(SHOW_DRIVING_FORCES ? [ASSESSMENT_INQUIRY.drivingForces] : []),
   "General Inquiry",
 ] as const;
 
@@ -80,7 +85,7 @@ const TEXT_LINK =
  * the form is open. Two columns on a desktop (who and how to reach us, then the form), one column
  * below. Opened with the "openContact" window event.
  */
-export function ContactModal({ open, onClose, defaultInquiry }: ContactModalProps) {
+export function ContactModal({ open, onClose, defaultInquiry, title }: ContactModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -260,7 +265,7 @@ export function ContactModal({ open, onClose, defaultInquiry }: ContactModalProp
               id="contact-modal-title"
               className="text-[1.75rem] font-normal leading-tight tracking-[-0.02em] text-[#111111]"
             >
-              Send us a message
+              {title ?? "Send us a message"}
             </h2>
             <p id="contact-modal-intro" className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[#555555]">
               Tell us a little about what you&apos;re working on, and Grant will be in touch shortly.

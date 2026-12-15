@@ -72,6 +72,8 @@ test("never on offer or booking pages, nor on pages that are not for browsing", 
   for (const path of [
     "/offerings/digital-twin-assessment",
     "/offerings/staying-relevant",
+    "/assessments",
+    "/assessments/driving-forces",
     "/services",
     "/services/strategy-advisory",
     "/services/ai-integration/",

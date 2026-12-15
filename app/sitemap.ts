@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPublishedBlogs } from "@/lib/admin/queries";
+import { ASSESSMENT_STATUS } from "@/lib/assessments/status";
 
 const BASE_URL = "https://www.bbtx.ai";
 
@@ -75,6 +76,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.85,
     },
+    // Assessment pages are listed only once published (lib/assessments/status.ts).
+    ...(ASSESSMENT_STATUS.collection === "published"
+      ? [{ url: `${BASE_URL}/assessments`, changeFrequency: "monthly" as const, priority: 0.85 }]
+      : []),
+    ...(ASSESSMENT_STATUS.drivingForces === "published"
+      ? [{ url: `${BASE_URL}/assessments/driving-forces`, changeFrequency: "monthly" as const, priority: 0.9 }]
+      : []),
     {
       url: `${BASE_URL}/coaching`,
       changeFrequency: "monthly",

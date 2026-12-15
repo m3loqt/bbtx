@@ -12,6 +12,13 @@ export const ENGAGEMENT_INQUIRY = {
 
 export type EngagementInquiry = (typeof ENGAGEMENT_INQUIRY)[keyof typeof ENGAGEMENT_INQUIRY];
 
+// The assessments section. Listed separately so the form shows it only when its page is visible.
+export const ASSESSMENT_INQUIRY = {
+  drivingForces: "12 Driving Forces Assessment & Coaching",
+} as const;
+
+export type AssessmentInquiry = (typeof ASSESSMENT_INQUIRY)[keyof typeof ASSESSMENT_INQUIRY];
+
 export const ENGAGEMENT_INQUIRY_OPTIONS = [
   ENGAGEMENT_INQUIRY.digitalTwin,
   ENGAGEMENT_INQUIRY.personal,

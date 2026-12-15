@@ -9,6 +9,7 @@ import { ArrowUpRight } from "@/app/components/ArrowIcon";
 import { WaitlistModal } from "@/app/components/WaitlistModal";
 import { TESTIMONIALS } from "@/app/sections/Testimonials";
 import { COACHING_FAQ_ITEMS } from "@/app/coaching/coaching-faq-data";
+import { SHOW_DRIVING_FORCES } from "@/lib/assessments/status";
 import { altFor, personAlt } from "@/lib/seo/image-alt";
 
 const GOLARA = TESTIMONIALS.find((t) => t.author === "Golara Haghtalab")!;
@@ -368,6 +369,16 @@ export default function CoachingPage() {
         </div>
       </section>
 
+
+      {/* One line to the assessment, only while that page can be seen (lib/assessments/status.ts). */}
+      {SHOW_DRIVING_FORCES && (
+        <p className="px-6 py-10 text-center text-base leading-relaxed text-[#555555]">
+          Want to start with what motivates you?{" "}
+          <a href="/assessments/driving-forces" className="font-medium text-[#222222] underline underline-offset-4 transition-colors hover:text-[#ca3726]">
+            See the 12 Driving Forces assessment and coaching
+          </a>
+        </p>
+      )}
 
       {/* Section 3 — FAQ: exact Homepage accordion component, coaching-specific content */}
       <FAQ
