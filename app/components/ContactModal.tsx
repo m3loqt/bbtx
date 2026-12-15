@@ -250,11 +250,14 @@ export function ContactModal({ open, onClose, defaultInquiry, title }: ContactMo
       onKeyDown={onPanelKeyDown}
       // Laid 1px over the bar's bottom edge, like the mega menus, so there is no seam.
       // Scrolls inside itself when the window is too short for the whole form.
-      className={`absolute inset-x-0 top-[calc(100%-1px)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-b-lg border border-t-0 border-black/[0.06] bg-white shadow-[0_22px_44px_rgba(0,0,0,0.10)] transition-opacity ease-out motion-reduce:transition-none sm:max-h-[calc(100dvh-7rem)] ${
+      className={`absolute inset-x-0 top-[calc(100%-1px)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-b border-black/[0.06] bg-white shadow-[0_22px_44px_rgba(0,0,0,0.10)] transition-opacity ease-out motion-reduce:transition-none sm:max-h-[calc(100dvh-7rem)] ${
         closing ? "opacity-0" : "animate-in fade-in motion-reduce:animate-none"
       }`}
       style={{ transitionDuration: `${FADE_MS}ms`, animationDuration: `${FADE_MS}ms` }}
     >
+      {/* As wide as the window, like the menus; the form keeps the card's own width and side gaps (--navw, set by <Nav>), and the
+          close button sits in that column. */}
+      <div className="relative mx-auto w-[calc(100%-1.5rem)] max-w-[var(--navw,1280px)] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]">
       <div className="mx-3 border-t border-black/[0.07] sm:mx-5" aria-hidden="true" />
 
       <div className="px-5 pb-6 pt-6 sm:px-9 sm:pb-8 sm:pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-10">
@@ -432,6 +435,7 @@ export function ContactModal({ open, onClose, defaultInquiry, title }: ContactMo
       >
         <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
       </button>
+      </div>
     </div>
   );
 }

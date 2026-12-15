@@ -31,8 +31,8 @@ test("the form hangs from the bar: the nav hosts it under the bar, and it is no 
   assert.doesNotMatch(form, /fixed inset-0/, "no separate full-screen overlay inside the form itself");
   // the bar treats the open form like an open menu
   assert.match(nav, /const panelOpen = menuOpen \|\| contactOpen/);
-  assert.match(nav, /borderBottomLeftRadius: panelOpen \? 0 : 8/);
-  assert.match(nav, /borderBottomRightRadius: panelOpen \? 0 : 8/);
+  // While a panel is open the card becomes part of a full-width, square bar (Mel, 2026-12-15), so all four corners go.
+  assert.match(nav, /borderRadius: panelOpen \? 0 : 8/);
 });
 
 test("only one panel is open at a time", () => {
@@ -124,9 +124,96 @@ test("opening the phone menu while scrolled down does not slide the bar up from 
   // The menu freezes the body, which sets the scroll position back to 0. Framer Motion adds the page scroll to every
   // `layout` box, so the bar's page position seemed to change by the whole scroll distance and it animated up from the
   // bottom of the page. A fixed motion element with `layoutScroll` is a scroll root, so the bar is measured in the window.
-  assert.match(nav, /<motion\.div layoutScroll className="fixed left-0 right-0 top-0 z-50 w-full /);
-  assert.equal((nav.match(/<motion\.div layoutScroll/g) ?? []).length, 1);
+  assert.match(nav, /className=\{`fixed left-0 right-0 top-0 z-50 w-full /);
+  assert.equal((nav.match(/<motion\.div\s+layoutScroll\b/g) ?? []).length, 1);
   // The wrapper is closed by a matching tag, and the bar inside it still uses `layout` for its own morph.
   assert.match(nav, /<\/motion\.div>\s*\);\s*\}\s*$/);
   assert.match(nav, /<motion\.header\s+layout\b/);
 });
+
+// Closed, the bar is the floating card it always was. While a menu or the contact form is open it becomes a full-width bar flush
+// with the top of the window (Mel, 2026-12-15: "initial is still floating style like before, only expanded if a dropdown was
+// clicked"). The menus carry no icons ("remove the icons").
+test("closed, the bar is the floating card: a gap above it and at the sides, rounded, its own width", () => {
+  const nav = read(NAV);
+  assert.match(nav, /fixed left-0 right-0 top-0 z-50 w-full px-3 sm:px-6 lg:px-8 /, "the side gaps are always there");
+  assert.match(nav, /panelOpen \? "pt-0" : "pt-2\.5 sm:pt-\[18px\]"/, "the gap above closes only while a panel is open");
+  // One width at every scroll position (Mel, 2026-12-15: remove the shrink on scroll): the 1280px the bar has over a hero.
+  assert.doesNotMatch(nav, /maxWidth: overHero|1160/, "the bar does not change width when the page scrolls");
+  assert.match(nav, /className="mx-auto max-w-\[1280px\]"/);
+  assert.match(nav, /xl:absolute xl:left-1\/2 xl:-translate-x-1\/2 xl:gap-8/, "the links are in one place at every scroll position, not only over a hero");
+  assert.doesNotMatch(nav, /overHero \? "absolute/);
+  assert.match(nav, /className=\{`flex items-center justify-between gap-3 rounded-lg border px-2\.5 py-2 sm:gap-6 sm:px-4 sm:py-3\.5 lg:gap-8 lg:px-5 /);
+});
+
+test("open, a full-width white bar with a rule under it appears behind the card, from the very top, and the card loses its corners and border", () => {
+  const nav = read(NAV);
+  assert.match(nav, /animate=\{\{ opacity: panelOpen \? 1 : 0 \}\}/);
+  assert.match(nav, /pointer-events-none absolute inset-0 z-\[-5\] border-b border-black\/\[0\.06\] bg-white/);
+  assert.match(nav, /borderColor: navTransparent \|\| panelOpen \? "rgba\(255,255,255,0\)" : "rgba\(0,0,0,0\.06\)"/);
+  assert.match(nav, /\{ "--navw": "1280px" \} as CSSProperties/, "the card's width is handed to the panels");
+  assert.match(nav, /motion-reduce:transition-none/);
+});
+
+test("the menus and the contact panel are as wide as the window, square, with their content kept to the card's width and side gaps", () => {
+  const nav = read(NAV);
+  const form = read(FORM);
+  const column = /mx-auto w-\[calc\(100%-1\.5rem\)\] max-w-\[var\(--navw,1280px\)\] sm:w-\[calc\(100%-3rem\)\] lg:w-\[calc\(100%-4rem\)\]/;
+  for (const [name, src] of [["menus", nav], ["contact panel", form]]) {
+    assert.match(src, /absolute inset-x-0 top-\[calc\(100%-1px\)\]/, name);
+    assert.doesNotMatch(src, /rounded-b-lg border border-t-0/, `${name}: no corners and no side borders`);
+    assert.match(src, /border-b border-black\/\[0\.06\] bg-white shadow-\[0_22px_44px_rgba\(0,0,0,0\.10\)\]/, name);
+    assert.match(src, column, `${name}: content in the card's column`);
+  }
+  assert.match(form, /relative mx-auto w-\[calc\(100%-1\.5rem\)\]/, "the close button is placed against that column, not the window edge");
+  // The panels are placed against the full-width wrapper, so neither wrapper between is `relative`.
+  assert.doesNotMatch(nav, /ref=\{navRef\}[\s\S]{0,400}className="relative/);
+});
+
+test("the menu items have no icons: a title and a description", () => {
+  const nav = read(NAV);
+  assert.doesNotMatch(nav, /type LucideIcon|ASSESSMENT_ICONS/);
+  assert.match(nav, /type DropdownItem = \{ title: string; description: string; href\?: string \};/);
+  assert.match(nav, /^import \{ ArrowRight \} from "lucide-react";/m);
+  assert.doesNotMatch(nav, /^\s+Icon: [A-Za-z]+,$/m, "no menu item is given an icon");
+  const item = nav.slice(nav.indexOf("function MenuItem"), nav.indexOf("\n}\n", nav.indexOf("function MenuItem")));
+  assert.doesNotMatch(item, /Icon/, "no menu item draws one (the phone menu's social glyphs are a separate thing)");
+});
+
+// Larger type in the bar and its menus (Mel, 2026-12-15: "increase the font size a bit, especially of the navs").
+test("the bar's type is larger: links 17px (15px between 1024 and 1279px), the button 16px, the wordmark 20px from 1280px", () => {
+  const nav = read(NAV);
+  assert.match(nav, /rounded-sm text-\[17px\] font-normal \$\{TIGHT \? "lg:max-xl:text-\[15px\]" : ""\}/);
+  assert.match(nav, /px-4 py-2\.5 text-\[16px\] font-medium hover:opacity-95 lg:flex/);
+  assert.match(nav, /text-sm font-bold tracking-normal sm:text-base lg:text-lg xl:text-xl/);
+});
+
+test("the menus' type is larger: titles 17px and descriptions 15px from 1280px, one step smaller below that", () => {
+  const nav = read(NAV);
+  assert.match(nav, /text-\[16px\] font-medium leading-snug text-\[#111111\] xl:text-\[17px\]">\{item\.title\}/);
+  assert.equal((nav.match(/text-balance text-\[14px\] leading-relaxed text-\[#666666\] xl:text-\[15px\]/g) ?? []).length, 2);
+  assert.match(nav, /rounded-sm text-\[14px\] text-\[#333333\] underline-offset-4 .*focus-visible:outline-\[#ca3726\] xl:text-\[15px\]"/, "the footer links");
+  assert.doesNotMatch(nav, /text-\[13\.5px\]/, "no menu text is left at the old size");
+});
+
+test("the footer row of each menu has room at the sides and between its links from 1280px, and its links keep their focus ring", () => {
+  const nav = read(NAV);
+  // Mel, 2026-12-15: "this part feels cramped, increase padding x". The row and the grid above it get the same extra, so the
+  // "All services" link lines up with the item titles and the last link with the card's right edge.
+  assert.match(nav, /border-t border-black\/\[0\.07\] px-4 py-3 xl:px-7">/);
+  assert.match(nav, /gap-x-9 px-9 pb-6 pt-4 xl:px-12">/);
+  assert.match(nav, /className="flex flex-wrap items-center gap-x-5 gap-y-1\.5 xl:gap-x-8"/);
+  // A size class once landed in the middle of "focus-visible:outline-2", which silently dropped the red focus ring.
+  assert.doesNotMatch(nav, /focus-visible [a-z:]+\[[^\]]*\]:outline/);
+  assert.match(nav, /text-\[#111111\] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-\[#ca3726\] xl:text-\[15px\]"/, "the All services link");
+});
+
+test('"Coming soon" is a pill to the right of the assessment name, in the menu and in the phone menu', () => {
+  const nav = read(NAV);
+  // Mel, 2026-12-15: "put the coming soon in a pill placed on the right of the name". It was a line under the description.
+  assert.match(nav, /<span className="flex flex-wrap items-center gap-x-3 gap-y-1\.5">\s*<span className="text-\[16px\] font-medium leading-snug text-\[#666666\] xl:text-\[17px\]">\{item\.title\}<\/span>\s*<span className="rounded-full bg-\[#f0f0f0\] px-2\.5 py-0\.5 text-\[13px\] font-medium leading-4 text-\[#666666\]">\{COMING_SOON\}<\/span>/);
+  assert.doesNotMatch(nav, /mt-2 block font-medium">\{COMING_SOON\}/, "no longer a line under the description");
+  assert.match(nav, /shrink-0 rounded-full bg-white\/10 px-2\.5 py-0\.5 text-xs font-medium text-white\/60">\{COMING_SOON\}/, "the phone menu's label is a pill too");
+  assert.equal((nav.match(/\{COMING_SOON\}/g) ?? []).length, 2, "it appears in the menu and in the phone menu only");
+});
+

@@ -1,27 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import {
-  ArrowRight,
-  BrainCircuit,
-  ClipboardCheck,
-  Compass,
-  FileText,
-  Flame,
-  GraduationCap,
-  Layers,
-  MessagesSquare,
-  PenLine,
-  Radar,
-  Route,
-  Scale,
-  ScanSearch,
-  UserSearch,
-  UsersRound,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ArrowUpRight, ChevronDown } from "./ArrowIcon";
 import { ContactModal } from "./ContactModal";
 import { RemoteCoverImage } from "./RemoteCoverImage";
@@ -31,7 +13,7 @@ import { SiSubstack, SiLinkedin, SiGumroad } from "react-icons/si";
 import { FaMediumM } from "react-icons/fa";
 import { altFor } from "@/lib/seo/image-alt";
 import { SHOW_ASSESSMENTS, SHOW_DRIVING_FORCES } from "@/lib/assessments/status";
-import { ASSESSMENT_CATALOGUE, ASSESSMENT_MENU_FEATURE, COMING_SOON, type CatalogueEntry } from "@/lib/assessments/catalogue";
+import { ASSESSMENT_CATALOGUE, ASSESSMENT_MENU_FEATURE, COMING_SOON } from "@/lib/assessments/catalogue";
 
 const NAV_TRANSITION = { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
 // Colour changes that come from opening or closing a menu are quick; the bar's
@@ -77,24 +59,16 @@ const MOBILE_SOCIAL_LINKS = [
 ];
 
 /** An item without an `href` is announced as coming soon and is not a link. */
-type DropdownItem = { title: string; description: string; href?: string; Icon: LucideIcon };
-
-const ASSESSMENT_ICONS: Record<CatalogueEntry["slug"], LucideIcon> = {
-  "driving-forces": Flame,
-  disc: MessagesSquare,
-  acumen: Scale,
-  "workplace-competencies": Layers,
-};
+type DropdownItem = { title: string; description: string; href?: string };
 
 const DROPDOWNS: Record<string, DropdownItem[]> = {
   // Listed only while the assessment pages can be seen (lib/assessments/status.ts).
   ...(SHOW_ASSESSMENTS
     ? {
-        Assessments: ASSESSMENT_CATALOGUE.map(({ slug, name, menuText, path }) => ({
+        Assessments: ASSESSMENT_CATALOGUE.map(({ name, menuText, path }) => ({
           title: name,
           description: menuText,
           href: SHOW_DRIVING_FORCES ? path : undefined,
-          Icon: ASSESSMENT_ICONS[slug],
         })),
       }
     : {}),
@@ -103,32 +77,27 @@ const DROPDOWNS: Record<string, DropdownItem[]> = {
       title: "Courses",
       description: "Making Modern Managers and five AI courses, built from the same frameworks we use with clients.",
       href: "/courses",
-      Icon: GraduationCap,
     },
     {
       title: "Digital Twin Snapshot",
       description: "See your organization the way the market already does: a strategic analysis from your public footprint.",
       href: "/digital-twin-snapshot",
-      Icon: Radar,
     },
     {
       title: "Whitepapers",
       description: "What we're learning across 100+ engagements, written down as it's ready.",
       href: "/whitepapers",
-      Icon: FileText,
     },
     {
       title: "AI Readiness Assessment Guide",
       // The first half of the /resources blurb: a menu line has room for two lines, not three.
       description: "Twelve questions for leadership teams to answer before investing in AI.",
       href: "/resources/ai-readiness-assessment",
-      Icon: ClipboardCheck,
     },
     {
       title: "Chaotic Confluence",
       description: "Notes on AI strategy, leadership, and organizations, from the field.",
       href: "/chaotic-confluence",
-      Icon: PenLine,
     },
   ],
   Services: [
@@ -136,37 +105,31 @@ const DROPDOWNS: Record<string, DropdownItem[]> = {
       title: "Organizational Assessment & Analysis",
       description: "Reveal organizational realities, identify risks, and uncover opportunities for improvement.",
       href: "/services/organizational-assessment",
-      Icon: ScanSearch,
     },
     {
       title: "Strategy & Advisory Services",
       description: "Create strategic clarity, strengthen alignment, and improve decision-making discipline.",
       href: "/services/strategy-advisory",
-      Icon: Compass,
     },
     {
       title: "Leadership & Team Development",
       description: "Develop stronger leaders, healthier teams, and more effective organizations.",
       href: "/services/leadership-development",
-      Icon: UsersRound,
     },
     {
       title: "AI Integration & Innovation",
       description: "Apply AI responsibly, improve performance, and build organizational capability.",
       href: "/services/ai-integration",
-      Icon: BrainCircuit,
     },
     {
       title: "Implementation & Change Support",
       description: "Turn strategic intentions into action, accountability, and lasting results.",
       href: "/services/implementation-support",
-      Icon: Route,
     },
     {
       title: "Executive Recruitment Assessment",
       description: "A disciplined, independent way to evaluate finalists for your next executive search.",
       href: "/services/executive-recruitment",
-      Icon: UserSearch,
     },
   ],
 };
@@ -260,19 +223,19 @@ const MENU_META: Record<
     : {}),
 };
 
-/** One service or resource: its icon beside the name, the description under it. */
+/** One service or resource: the name, the description under it. */
 function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => void }) {
-  const { Icon } = item;
   if (!item.href) {
     return (
       <div className="-mx-4 row-span-2 grid grid-rows-subgrid px-4 py-3.5">
-        <span className="flex items-start gap-3">
-          <Icon className="mt-px h-5 w-5 shrink-0 text-[#999999]" strokeWidth={1.5} aria-hidden />
-          <span className="text-[15px] font-medium leading-snug text-[#666666]">{item.title}</span>
+        {/* The label is a pill to the right of the name (Mel, 2026-12-15), not a line under the description. It wraps under the
+            name only if the two do not fit side by side. */}
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="text-[16px] font-medium leading-snug text-[#666666] xl:text-[17px]">{item.title}</span>
+          <span className="rounded-full bg-[#f0f0f0] px-2.5 py-0.5 text-[13px] font-medium leading-4 text-[#666666]">{COMING_SOON}</span>
         </span>
-        <span className="mt-2 block text-balance text-[13.5px] leading-relaxed text-[#666666]">
+        <span className="mt-2 block text-balance text-[14px] leading-relaxed text-[#666666] xl:text-[15px]">
           <KeepAiEnabled>{item.description}</KeepAiEnabled>
-          <span className="mt-2 block font-medium">{COMING_SOON}</span>
         </span>
       </div>
     );
@@ -286,12 +249,9 @@ function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => 
       // descriptions, even when one title wraps or one description runs a line longer.
       className="group -mx-4 row-span-2 grid grid-rows-subgrid rounded-xl px-4 py-3.5 transition-colors hover:bg-[#f6f6f6] focus-visible:bg-[#f6f6f6] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ca3726]"
     >
-      <span className="flex items-start gap-3">
-        <Icon className="mt-px h-5 w-5 shrink-0 text-[#ca3726]" strokeWidth={1.5} aria-hidden />
-        <span className="text-[15px] font-medium leading-snug text-[#111111]">{item.title}</span>
-      </span>
+      <span className="text-[16px] font-medium leading-snug text-[#111111] xl:text-[17px]">{item.title}</span>
       {/* text-balance evens the lines out, so a description never ends on a lone word. */}
-      <span className="mt-2 block text-balance text-[13.5px] leading-relaxed text-[#666666]">
+      <span className="mt-2 block text-balance text-[14px] leading-relaxed text-[#666666] xl:text-[15px]">
         <KeepAiEnabled>{item.description}</KeepAiEnabled>
       </span>
     </a>
@@ -306,11 +266,11 @@ function ExploreLink({ card, cta, onNavigate }: { card: ExploreCard; cta: string
         onClick={onNavigate}
         className="group block rounded-lg bg-[#161616] p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726]"
       >
-        <p className="text-balance text-[18px] font-medium leading-snug">
+        <p className="text-balance text-[20px] font-medium leading-snug">
           <KeepAiEnabled>{card.question}</KeepAiEnabled>
         </p>
-        <p className="mt-3 text-pretty text-[13.5px] leading-relaxed text-white/70">{card.title}</p>
-        <span className="mt-4 inline-block text-[13.5px] font-medium underline decoration-white/35 underline-offset-4 group-hover:decoration-white">{cta}</span>
+        <p className="mt-3 text-pretty text-[14px] leading-relaxed text-white/70 xl:text-[15px]">{card.title}</p>
+        <span className="mt-4 inline-block text-[14px] font-medium underline xl:text-[15px] decoration-white/35 underline-offset-4 group-hover:decoration-white">{cta}</span>
       </a>
     );
   }
@@ -351,13 +311,13 @@ function ExploreLink({ card, cta, onNavigate }: { card: ExploreCard; cta: string
           a third line and 136px). A shorter article leaves the slack above the link instead of
           as a hole between the title and the excerpt, and nothing is cut off with an ellipsis. */}
       <div className="min-h-[114px] max-xl:min-h-[136px]">
-        <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">
+        <p className="mt-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">
           {card.category ?? "Chaotic Confluence"}
         </p>
-        <p className="mt-1.5 line-clamp-2 text-balance text-[15px] font-semibold leading-snug text-[#111111]">{card.title}</p>
-        <p className="mt-1.5 line-clamp-2 text-pretty text-[13.5px] leading-relaxed text-[#666666] max-xl:line-clamp-3">{card.excerpt}</p>
+        <p className="mt-1.5 line-clamp-2 text-balance text-[16px] font-semibold leading-snug text-[#111111] xl:text-[17px]">{card.title}</p>
+        <p className="mt-1.5 line-clamp-2 text-pretty text-[14px] leading-relaxed text-[#666666] max-xl:line-clamp-3 xl:text-[15px]">{card.excerpt}</p>
       </div>
-      <span className="mt-2.5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#ca3726]">
+      <span className="mt-2.5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#ca3726] xl:text-[15px]">
         {cta}
         <ArrowRight
           className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -405,55 +365,59 @@ function MegaPanel({
       // flips it to `visible` instantly, and closing delays `hidden` until the
       // fade-out finishes. Opacity only, no movement: sliding would open a gap
       // between the bar and the panel for a few frames.
-      className={`absolute inset-x-0 top-[calc(100%-1px)] overflow-hidden rounded-b-lg border border-t-0 border-black/[0.06] bg-white shadow-[0_22px_44px_rgba(0,0,0,0.10)] duration-200 ease-out motion-reduce:transition-none ${
+      className={`absolute inset-x-0 top-[calc(100%-1px)] overflow-hidden border-b border-black/[0.06] bg-white shadow-[0_22px_44px_rgba(0,0,0,0.10)] duration-200 ease-out motion-reduce:transition-none ${
         open ? "visible opacity-100 transition-opacity" : "invisible opacity-0 transition-[opacity,visibility]"
       }`}
     >
-      <div className="mx-5 border-t border-black/[0.07]" aria-hidden="true" />
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-x-9 px-9 pb-6 pt-4">
-        {/* Two rows per item (title, description), filled column by column. The DOM order
-            is still all of column one, then column two, so Tab and screen readers read it
-            the same way as before. */}
-        <div
-          className="col-span-2 grid grid-flow-col grid-cols-2 content-start gap-x-9"
-          style={{ gridTemplateRows: `repeat(${perColumn * 2}, auto)` }}
-        >
-          {items.map((item) => (
-            <MenuItem key={item.title} item={item} onNavigate={onNavigate} />
-          ))}
-        </div>
-        <div className="border-l border-black/[0.07] pl-9 pt-3.5">
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">Explore</p>
-          <ExploreLink card={card} cta={meta.exploreCta} onNavigate={onNavigate} />
-        </div>
-      </div>
-      <div className="mx-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-black/[0.07] px-4 py-3">
-        <a
-          href={meta.allHref}
-          onClick={onNavigate}
-          className="group inline-flex items-center gap-1.5 rounded-sm text-[13.5px] font-medium text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726]"
-        >
-          {meta.allLabel}
-          <ArrowRight
-            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            aria-hidden
-          />
-        </a>
-        {meta.links && (
-          <div role="group" aria-label={meta.links.label} className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">{meta.links.label}</span>
-            {meta.links.items.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={onNavigate}
-                className="rounded-sm text-[13.5px] text-[#333333] underline-offset-4 transition-colors hover:text-[#ca3726] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726]"
-              >
-                {link.label}
-              </a>
+      {/* The panel is as wide as the window, like the bar behind the card while it is open; its content keeps the card's own width
+          (--navw, set on the wrapper) and its side gaps, so it sits exactly where it sat when the panel was the card's width. */}
+      <div className="mx-auto w-[calc(100%-1.5rem)] max-w-[var(--navw,1280px)] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]">
+        <div className="mx-5 border-t border-black/[0.07]" aria-hidden="true" />
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-x-9 px-9 pb-6 pt-4 xl:px-12">
+          {/* Two rows per item (title, description), filled column by column. The DOM order
+              is still all of column one, then column two, so Tab and screen readers read it
+              the same way as before. */}
+          <div
+            className="col-span-2 grid grid-flow-col grid-cols-2 content-start gap-x-9"
+            style={{ gridTemplateRows: `repeat(${perColumn * 2}, auto)` }}
+          >
+            {items.map((item) => (
+              <MenuItem key={item.title} item={item} onNavigate={onNavigate} />
             ))}
           </div>
-        )}
+          <div className="border-l border-black/[0.07] pl-9 pt-3.5">
+            <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">Explore</p>
+            <ExploreLink card={card} cta={meta.exploreCta} onNavigate={onNavigate} />
+          </div>
+        </div>
+        <div className="mx-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-black/[0.07] px-4 py-3 xl:px-7">
+          <a
+            href={meta.allHref}
+            onClick={onNavigate}
+            className="group inline-flex items-center gap-1.5 rounded-sm text-[14px] font-medium text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726] xl:text-[15px]"
+          >
+            {meta.allLabel}
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden
+            />
+          </a>
+          {meta.links && (
+            <div role="group" aria-label={meta.links.label} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 xl:gap-x-8">
+              <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">{meta.links.label}</span>
+              {meta.links.items.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={onNavigate}
+                  className="rounded-sm text-[14px] text-[#333333] underline-offset-4 transition-colors hover:text-[#ca3726] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726] xl:text-[15px]"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -679,7 +643,27 @@ function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = fals
     // move with the page. Without it, opening the phone menu (which freezes the body and so sets the scroll position
     // back to 0) read as the bar's page position changing by the whole scroll distance, and the bar slid up from the
     // bottom of the page; closing it slid the bar down the same way (Mel, 2026-12-15).
-    <motion.div layoutScroll className="fixed left-0 right-0 top-0 z-50 w-full px-3 pt-2.5 sm:px-6 sm:pt-[18px] lg:px-8">
+    <motion.div
+      layoutScroll
+      // Closed, the bar is the floating card it always was: a gap above it and at the sides. While a menu or the contact
+      // form is open (panelOpen) the card becomes a full-width bar flush with the top of the window (Mel, 2026-12-15: "initial
+      // is still floating style like before, only expanded if a dropdown was clicked"): the gap above it closes and a full-width
+      // white bar with a rule under it appears behind it (the backdrop below). The card's own side gaps stay, so the logo, the
+      // links and the button do not move sideways. --navw is the card's width, which the panels keep their content to.
+      className={`fixed left-0 right-0 top-0 z-50 w-full px-3 sm:px-6 lg:px-8 transition-[padding] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        panelOpen ? "pt-0" : "pt-2.5 sm:pt-[18px]"
+      }`}
+      style={{ "--navw": "1280px" } as CSSProperties}
+    >
+      {/* The full-width bar behind the card while a panel is open. It is as tall as the card plus the gap above it, which is
+          closed by then, so it runs from the very top of the window to the bar's lower edge, with one rule under it. */}
+      <motion.div
+        aria-hidden="true"
+        initial={false}
+        animate={{ opacity: panelOpen ? 1 : 0 }}
+        transition={PAINT}
+        className="pointer-events-none absolute inset-0 z-[-5] border-b border-black/[0.06] bg-white"
+      />
       {/* A veil over the page while a panel is open, so a white panel still separates from
           a white page. For a desktop menu it is faint and ignores the pointer (a click
           outside closes the menu through the pointerdown listener above). For the contact
@@ -695,32 +679,31 @@ function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = fals
       <motion.div
         ref={navRef}
         initial={false}
-        animate={{ maxWidth: overHero ? 1280 : 1160 }}
-        transition={NAV_TRANSITION}
-        className="relative mx-auto"
+        // One width at every scroll position (Mel, 2026-12-15: remove the shrink on scroll): the 1280px the bar has over a hero.
+        // Not `relative`: the menus and the contact panel are placed against the full-width wrapper above, so they can be
+        // as wide as the window while their content keeps the card's width (see MegaPanel and ContactModal).
+        className="mx-auto max-w-[1280px]"
         onBlur={handleNavBlur}
       >
-        <div className="relative z-50">
+        <div>
           {/* Single nav bar — morphs between transparent-over-hero and floating card */}
           <motion.header
             layout
             initial={false}
             animate={{
               backgroundColor: navTransparent ? "rgba(255,255,255,0)" : "rgba(255,255,255,1)",
-              borderColor: navTransparent ? "rgba(255,255,255,0)" : "rgba(0,0,0,0.06)",
+              borderColor: navTransparent || panelOpen ? "rgba(255,255,255,0)" : "rgba(0,0,0,0.06)",
               // The panel carries the shadow while a menu or the form is open.
               boxShadow: navTransparent || panelOpen ? "0 2px 16px rgba(0,0,0,0)" : "0 2px 16px rgba(0,0,0,0.04)",
-              // Square off the bottom while a menu or the form is open so the panel continues the bar.
-              borderBottomLeftRadius: panelOpen ? 0 : 8,
-              borderBottomRightRadius: panelOpen ? 0 : 8,
+              // No corners while a panel is open: the card is part of the full-width bar then.
+              borderRadius: panelOpen ? 0 : 8,
             }}
             transition={{
               ...NAV_TRANSITION,
               backgroundColor: PAINT,
               borderColor: PAINT,
               boxShadow: PAINT,
-              borderBottomLeftRadius: PAINT,
-              borderBottomRightRadius: PAINT,
+              borderRadius: PAINT,
             }}
             className={`flex items-center justify-between gap-3 rounded-lg border px-2.5 py-2 sm:gap-6 sm:px-4 sm:py-3.5 lg:gap-8 lg:px-5 ${TIGHT ? "lg:max-xl:gap-3" : ""}`}
           >
@@ -737,23 +720,22 @@ function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = fals
                 initial={false}
                 animate={{ color: dark ? "#ffffff" : "#222222" }}
                 transition={{ ...NAV_TRANSITION, color: PAINT }}
-                className="text-sm font-bold tracking-normal sm:text-base lg:text-lg"
+                className="text-sm font-bold tracking-normal sm:text-base lg:text-lg xl:text-xl"
               >
                 BBTx Consulting
               </motion.span>
             </a>
 
-            {/* Desktop nav links — one set, position + color morph via layout animation */}
+            {/* Desktop nav links — one set, in one position at every scroll position: centred in the bar from 1280px, and below that
+                spread evenly between the logo and the button (an exact centre would leave the wider button only a few px away). */}
             <motion.nav
               layout
               aria-label="Main"
               transition={NAV_TRANSITION}
-              className={`hidden items-center gap-4 lg:flex lg:gap-5 ${TIGHT ? "lg:max-xl:gap-3" : ""} ${
-                overHero ? "absolute left-1/2 -translate-x-1/2 xl:gap-8" : ""
-              }`}
+              className={`hidden items-center gap-4 lg:flex lg:gap-5 ${TIGHT ? "lg:max-xl:gap-3" : ""} xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:gap-8`}
             >
               {navLinks.map(({ label, display, hasDropdown, href }) => {
-                const triggerClass = `relative flex items-center gap-1 whitespace-nowrap rounded-sm text-[15px] font-normal ${TIGHT ? "lg:max-xl:text-[14px]" : ""} focus-visible:outline-2 focus-visible:outline-offset-4 ${triggerFocusRing}`;
+                const triggerClass = `relative flex items-center gap-1 whitespace-nowrap rounded-sm text-[17px] font-normal ${TIGHT ? "lg:max-xl:text-[15px]" : ""} focus-visible:outline-2 focus-visible:outline-offset-4 ${triggerFocusRing}`;
                 const labelEl = (
                   <motion.span
                     layout
@@ -822,7 +804,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = fals
                   borderRadius: 8,
                 }}
                 transition={{ ...NAV_TRANSITION, backgroundColor: PAINT, color: PAINT }}
-                className={`hidden shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-[15px] font-medium hover:opacity-95 lg:flex ${TIGHT ? "lg:max-xl:px-3" : ""}`}
+                className={`hidden shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-[16px] font-medium hover:opacity-95 lg:flex ${TIGHT ? "lg:max-xl:px-3" : ""}`}
               >
                 Schedule a Consultation
                 <ArrowUpRight className="h-[18px] w-[18px]" />
@@ -926,7 +908,7 @@ function NavInner({ heroTheme = "dark", instantFloat = false, alwaysFloat = fals
                                 ) : (
                                   <p key={item.title} className="flex items-baseline justify-between gap-2 py-1 text-lg font-normal leading-tight text-white/55">
                                     {item.title}
-                                    <span className="shrink-0 text-xs text-white/50">{COMING_SOON}</span>
+                                    <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white/60">{COMING_SOON}</span>
                                   </p>
                                 ),
                               )}
