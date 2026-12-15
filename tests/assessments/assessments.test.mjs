@@ -58,16 +58,41 @@ test("publishing needs the commercial details and the photo confirmed, and Drivi
     assert.equal(ASSESSMENT_STATUS.drivingForces, "published", "the collection links to Driving Forces");
   }
   if (ASSESSMENT_STATUS.drivingForces !== "published") return;
-  const { engagement, hero } = DRIVING_FORCES;
-  assert.ok(engagement.fee, "fee");
-  assert.ok(engagement.sessions, "sessions");
-  assert.ok(engagement.facilitator, "facilitator");
-  assert.equal(hero.imageApproved, true, "the hero booklet is a staged mockup with invented page text: replace it or get Grant's approval first");
-  assert.equal(hero.photoConfirmed, true, "who is in the social card photo (seo.og)");
-  assert.equal(DRIVING_FORCES.draftCopyApproved, true, "Grant's approval of the [Draft] copy");
-  assert.equal(DRIVING_FORCES.termsApproved, true, "Grant's approval of every proposed term (the dotted-underlined ones)");
-  assert.equal(DRIVING_FORCES.included.image.approved, true, "the report picture in \"What you get\" is an illustrative mockup: replace it with an authorized visual first");
-  assert.ok(engagement.duration, "how long the questionnaire takes");
+  const { engagement, hero, publishOverride } = DRIVING_FORCES;
+  // Every check, true when it is met. The two pages went live on 2026-12-15 by Mel's decision with some still open: those are
+  // named in `publishOverride.waives`, and the list must match the open checks exactly, so a check that is later met has to be
+  // taken off it and a new open check cannot go live unnoticed.
+  const checks = {
+    "engagement.fee": Boolean(engagement.fee),
+    "engagement.sessions": Boolean(engagement.sessions),
+    "engagement.facilitator": Boolean(engagement.facilitator),
+    "engagement.duration": Boolean(engagement.duration),
+    "hero.imageApproved": hero.imageApproved === true, // the hero booklet is a staged mockup with invented page text
+    "hero.photoConfirmed": hero.photoConfirmed === true, // who is in the social card photo (seo.og)
+    draftCopyApproved: DRIVING_FORCES.draftCopyApproved === true, // Grant's approval of the [Draft] copy
+    termsApproved: DRIVING_FORCES.termsApproved === true, // Grant's approval of every proposed term
+    "included.image.approved": DRIVING_FORCES.included.image.approved === true, // the report picture is an illustrative mockup
+  };
+  const open = Object.entries(checks).filter(([, met]) => !met).map(([name]) => name).sort();
+  assert.equal(publishOverride.by, "Mel");
+  assert.equal(publishOverride.on, "2026-12-15");
+  assert.deepEqual([...publishOverride.waives].sort(), open, "publishOverride.waives names exactly the checks that are still open");
+  assert.ok(open.length > 0 ? publishOverride.waives.length > 0 : publishOverride.waives.length === 0);
+  // The flags record Grant's approval. Publishing over them did not give it, so none was flipped to make a test pass.
+  assert.equal(DRIVING_FORCES.termsApproved, false);
+  assert.equal(DRIVING_FORCES.draftCopyApproved, false);
+});
+
+test("both assessment pages are published, with the pages, the nav, the sitemap and the cross-links agreeing (Mel, 2026-12-15)", () => {
+  assert.deepEqual(ASSESSMENT_STATUS, { collection: "published", drivingForces: "published" });
+  assert.equal(SHOW_ASSESSMENTS, true);
+  assert.equal(SHOW_DRIVING_FORCES, true);
+  // Indexable: the pages carry no noindex once published (the robots line is undefined then).
+  for (const page of ["app/assessments/page.tsx", DF_PAGE]) assert.match(read(page), /\? undefined : \{ index: false, follow: false \}/);
+  // The Service and breadcrumb data carry no price, no credential claim and no review rating.
+  const src = read(DF_PAGE);
+  const service = src.slice(src.indexOf("const serviceJsonLd"), src.indexOf("const breadcrumbJsonLd"));
+  assert.doesNotMatch(service, /offers|price|aggregateRating|review|credential|hasCredential/i);
 });
 
 test("Grant's approved headline and opening paragraph are kept word for word", () => {

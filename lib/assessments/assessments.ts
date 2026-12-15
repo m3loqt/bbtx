@@ -114,6 +114,25 @@ export const DRIVING_FORCES = {
   termsApproved: false,
   proposed: PROPOSED,
 
+  // Mel published both pages on 2026-12-15 ("yes, publish both pages and push") with these checks still open. The flags above
+  // and below stay false because they record Grant's approval, and he has not given it; nothing here sets one to true. The
+  // test in tests/assessments compares this list with the checks that are really open, so it cannot go stale: when a check is
+  // met, delete its name here; a new open check fails the test until it is met or Mel waives it by name.
+  publishOverride: {
+    by: "Mel",
+    on: "2026-12-15",
+    waives: [
+      "engagement.fee",
+      "engagement.sessions",
+      "engagement.duration",
+      "draftCopyApproved",
+      "termsApproved",
+      "hero.imageApproved",
+      "hero.photoConfirmed",
+      "included.image.approved",
+    ] as readonly string[],
+  },
+
   hero: {
     headline: "What drives you in an AI-enabled world?",
     proposition: "The 12 Driving Forces® assessment and a private debrief with Dr. Grant Tate, for when your work changes.",

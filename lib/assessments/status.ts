@@ -4,12 +4,16 @@
 // NEXT_PUBLIC_SHOW_DRAFTS=1. Everywhere else it is a 404 with no nav, footer, sitemap, cross-link or
 // contact-form entry. Publish by changing the status here, after the checks listed in
 // docs/offerings/assessments-handoff.md. The collection page cannot be published before Driving Forces.
+//
+// 2026-12-15: both pages were PUBLISHED by Mel's decision ("yes, publish both pages and push") while several of those checks
+// were still open. The open ones are named in DRIVING_FORCES.publishOverride (lib/assessments/assessments.ts), and
+// tests/assessments fails if the list and the real state of the checks ever differ.
 
 export type PublicationStatus = "draft" | "published";
 
 export const ASSESSMENT_STATUS: { collection: PublicationStatus; drivingForces: PublicationStatus } = {
-  collection: "draft",
-  drivingForces: "draft",
+  collection: "published",
+  drivingForces: "published",
 };
 
 const SHOW_DRAFTS = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1";
