@@ -3,7 +3,8 @@
 // STATUS: DRAFT, not published. See lib/assessments/status.ts.
 //
 // Where the words come from:
-// - Grant-approved: the Driving Forces headline and the "As AI changes the nature of work" paragraph.
+// - Grant-approved: the Driving Forces question ("What drives you in an AI-enabled world?", now the first words under the
+//   headline) and the "As AI changes the nature of work" paragraph.
 // - The Driving Forces page follows driving-forces-page.md. Copy marked [Draft] there
 //   needs Grant's approval (draftCopyApproved).
 // - BBTx source material (TTI's Basic User Guide and the debrief guides in Grant's Drive folder), rewritten
@@ -134,8 +135,13 @@ export const DRIVING_FORCES = {
   },
 
   hero: {
-    headline: "What drives you in an AI-enabled world?",
-    proposition: "The 12 Driving Forces® assessment and a private debrief with Dr. Grant Tate, for when your work changes.",
+    // [Draft] Mel, 2026-12-15 (after an SEO review): the headline names the instrument, as the pages that rank for it do and as
+    // this page's title tag does. Grant's approved question is kept word for word and now opens the line under it, so the
+    // page's angle (work changing in an AI-enabled world) is still the first thing said after the name.
+    headline: "12 Driving Forces® assessment and coaching",
+    question: "What drives you in an AI-enabled world?",
+    // Non-breaking spaces keep "Dr. Grant Tate" on one row in the narrow column (1024 to 1279px, phones).
+    proposition: "What drives you in an AI-enabled world? A private debrief with Dr.\u00a0Grant\u00a0Tate, for when your work changes.",
     // [Draft] Mel, 2026-12-15: an open booklet on a desk (1122x1402, converted from Mel's PNG, "Driving Forces
     // Assessment Booklet"). It is a staged mockup with invented text on its pages ("Chapter 1", "Understanding What
     // Drives You."), not a real deliverable, and it shows a printed book: clients are not promised one. Replace it, or
@@ -327,7 +333,7 @@ export const DRIVING_FORCES = {
   // (dotted underline on the local draft). No steps, no session lengths, no response time and no facilitator are
   // stated here: they are unconfirmed, and the old steps live elsewhere on the page if at all.
   included: {
-    heading: "More than an assessment report.",
+    heading: "More than an assessment report",
     // Grant's part in the offer (Mel, 2026-12-15): the person who reviews the results with you, not an automated report.
     // One sentence of about the original's length: a second sentence about applying the insights made the offer column 160px
     // taller than the picture at 1024px, and the fourth inclusion ("Practical recommendations for your work") says it already.

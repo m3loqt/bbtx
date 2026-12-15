@@ -149,7 +149,7 @@ export default function AssessmentsPage() {
           <section aria-labelledby="driving-forces" className="bg-[#161616] text-white">
             <div className={`${CONTAINER} grid gap-10 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16 lg:py-32`}>
               <h2 id="driving-forces" className={`${serif.className} text-balance text-[clamp(2.5rem,5.4vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.025em]`}>
-                <KeepAiEnabled>{DRIVING_FORCES.hero.headline}</KeepAiEnabled>
+                <KeepAiEnabled>{DRIVING_FORCES.hero.question}</KeepAiEnabled>
               </h2>
               <div>
                 <p className={`${serif.className} text-balance text-[1.5rem] leading-snug`}>{DRIVING_FORCES.name}</p>

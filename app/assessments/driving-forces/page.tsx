@@ -107,10 +107,24 @@ export default function DrivingForcesPage() {
         >
           <div className={`${WIDE} ${GRID}`}>
             <div className={`${FULL} py-12 sm:pb-16 sm:pt-6 md:py-24 lg:py-12`}>
-              <h1 id="title" className={`${serif.className} text-balance font-medium ${STEP.h1}`}>
-                <KeepAiEnabled>{hero.headline}</KeepAiEnabled>
+              {/* The registered mark is set as a superscript, as trademark marks are in display type: at full size it pushed
+                  "12 Driving Forces®" about 30px past the column and the name split over two rows. From 1024px the box also
+                  reaches 16px into the gutter, so the row's last pixel never decides where the line breaks; the glyphs stay
+                  where they were (about 24px from the picture). */}
+              <h1 id="title" className={`${serif.className} text-balance font-medium ${STEP.h1} lg:-mr-4`}>
+                {hero.headline.split(/(®)/).map((part, i) =>
+                  part === "®" ? (
+                    <sup key={i} className="align-[0.36em] text-[0.45em] leading-[0]">
+                      {part}
+                    </sup>
+                  ) : (
+                    part
+                  ),
+                )}
               </h1>
-              <p className={`mt-6 text-balance ${STEP.lead}`}>{hero.proposition}</p>
+              <p className={`mt-6 text-balance ${STEP.lead}`}>
+                <KeepAiEnabled>{hero.proposition}</KeepAiEnabled>
+              </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Cta placement="top" />
                 <p className={`lining-nums tabular-nums ${STEP.lead}`}>
@@ -120,7 +134,7 @@ export default function DrivingForcesPage() {
             </div>
           </div>
           {/* After the button on a phone, above the text on a tablet, beside it from 1024px. */}
-          <div className="relative order-last aspect-[4/3] sm:order-first sm:aspect-auto sm:h-[32rem] lg:absolute lg:inset-y-0 lg:left-[calc(50%+12px)] lg:right-0 lg:h-auto lg:overflow-hidden lg:rounded-l-lg">
+          <div className="relative order-last aspect-[4/3] sm:order-first sm:aspect-auto sm:h-[32rem] lg:absolute lg:inset-y-0 lg:left-[calc(50%+12px)] lg:right-0 lg:h-auto lg:overflow-hidden">
             <Image
               src={hero.photo.src}
               alt={altFor(hero.photo.src)}

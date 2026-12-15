@@ -95,8 +95,11 @@ test("both assessment pages are published, with the pages, the nav, the sitemap 
   assert.doesNotMatch(service, /offers|price|aggregateRating|review|credential|hasCredential/i);
 });
 
-test("Grant's approved headline and opening paragraph are kept word for word", () => {
-  assert.equal(DRIVING_FORCES.hero.headline, "What drives you in an AI-enabled world?");
+test("Grant's approved question and opening paragraph are kept word for word", () => {
+  // The question was the headline until 2026-12-15, when the headline became the instrument's name (an SEO review) and the
+  // question moved, unchanged, to the first words under it. The nav card and the collection page's feature band still use it.
+  assert.equal(DRIVING_FORCES.hero.question, "What drives you in an AI-enabled world?");
+  assert.ok(DRIVING_FORCES.hero.proposition.startsWith(`${DRIVING_FORCES.hero.question} `), "the line under the headline opens with the question");
   assert.equal(
     DRIVING_FORCES.work.lede,
     "As AI changes the nature of work, many professionals are experiencing uncertainty about their roles, the value of their expertise, and their future careers. Understanding what motivates us can be a meaningful first step in navigating these changes.",
@@ -417,8 +420,8 @@ test("four assessments, in order, and only Driving Forces has a page", () => {
   }
 });
 
-test("the menu features Driving Forces with its own approved headline", () => {
-  assert.equal(ASSESSMENT_MENU_FEATURE.question, DRIVING_FORCES.hero.headline);
+test("the menu features Driving Forces with its own approved question", () => {
+  assert.equal(ASSESSMENT_MENU_FEATURE.question, DRIVING_FORCES.hero.question);
   assert.equal(ASSESSMENT_MENU_FEATURE.title, DRIVING_FORCES.name);
   assert.equal(ASSESSMENT_MENU_FEATURE.href, ASSESSMENT_CATALOGUE[0].path);
 });
@@ -502,7 +505,8 @@ test("section 5 is the report image beside the offer, with no steps, and every p
   assert.equal("imageNote" in included, false);
 
   // The copy of Mel's 2026-12-14 brief, word for word.
-  assert.equal(included.heading, "More than an assessment report.");
+  // No full stop (Mel, 2026-12-15): the other section headings have none either.
+  assert.equal(included.heading, "More than an assessment report");
   // Mel's description, with Grant's part added on 2026-12-15 (see the SEO and credibility test at the end of this file).
   assert.equal(included.description, "A personalized understanding of what motivates you, reviewed with you personally by Dr. Grant Tate, a Certified Assessment Specialist.");
   assert.equal(DRIVING_FORCES.name, "12 Driving Forces® Assessment & Coaching");
@@ -525,6 +529,9 @@ test("section 5 is the report image beside the offer, with no steps, and every p
   assert.match(src, /<Image\s+src=\{included\.image\.src\}\s+alt=\{altFor\(included\.image\.src\)\}/);
   assert.match(src, /width=\{included\.image\.width\}\s+height=\{included\.image\.height\}/, "the real size, so no layout shift");
   assert.match(src, /className="block h-auto w-full rounded-lg"/, "the nav's 10px radius (Mel, 2026-12-15), and no border, shadow or frame");
+  // The hero image is square: Mel took its corner radius off on 2026-12-15 (the rest of the page keeps the nav's radius).
+  const heroBox = src.slice(src.indexOf('id="hero"'), src.indexOf("{/* 2."));
+  assert.doesNotMatch(heroBox, /rounded/, "the hero image has no corner radius");
   const sectionFive = src.slice(src.indexOf('aria-labelledby="included"'), src.indexOf('aria-labelledby="questions"'));
   assert.doesNotMatch(sectionFive, /Placeholder|SHOW_PLACEHOLDERS|Draft only|TTI report/, "no draft note in the section any more");
   assert.match(read("lib/seo/image-alt.ts"), /"\/assessments\/driving-forces-report-mockup\.webp": "Design mockup of/, "the alt text says it is a mockup");
@@ -849,6 +856,11 @@ test("every section heading rises in row by row with the statement's masked reve
   assert.match(read("app/assessments/_components/Statement.tsx"), /useRowReveal\(ref, "\.df-statement__word"\)/);
   assert.match(comp, /useRowReveal\(ref, "\.df-reveal__word"\)/);
   assert.match(hook, /setProperty\("--row"/);
+  // A heading that fits on one row has no second row to stagger, so its words follow one another (72ms apart) instead of
+  // rising as one block (Mel, 2026-12-15). Rows of a longer heading or of the statement are numbered as before.
+  assert.match(hook, /const WORD_STEP = 0\.4;/);
+  assert.match(hook, /const oneRow = row === 0 && words\.length > 1;/);
+  assert.match(hook, /oneRow \? i \* WORD_STEP : rows\[i\]/);
   assert.match(hook, /new IntersectionObserver/);
   assert.match(hook, /prefers-reduced-motion: reduce/);
   assert.match(hook, /box\.top < window\.innerHeight && box\.bottom > 0\) return/, "already on screen at load: shown as it is");
@@ -964,7 +976,10 @@ test("SEO and credibility pass (Mel, 2026-12-15): the description, the definitio
 
   // Title and headline are kept; the description leads with the instrument and names who runs the debrief.
   assert.equal(seo.title, "12 Driving Forces Assessment & Coaching");
-  assert.equal(hero.headline, "What drives you in an AI-enabled world?");
+  // The headline names the instrument, as the title does (Mel, 2026-12-15, SEO: "make the headline straightforward"). It carries the
+  // registered mark, so the mark is on first use for the page; the question follows in the line under it.
+  assert.equal(hero.headline, "12 Driving Forces® assessment and coaching");
+  assert.equal(hero.headline.replace("®", "").replace("assessment and coaching", "Assessment & Coaching"), seo.title, "the headline and the title name the same thing");
   assert.equal(seo.description, "The 12 Driving Forces® motivation assessment with a private debrief by Dr. Grant Tate, Certified Assessment Specialist. For when your work changes.");
   assert.ok(seo.description.length >= 120 && seo.description.length <= 155, `description is ${seo.description.length} characters`);
   assert.doesNotMatch(seo.description, /\$|\d{3}|minutes|sessions/, "no price, length or session count in the metadata");
@@ -975,7 +990,10 @@ test("SEO and credibility pass (Mel, 2026-12-15): the description, the definitio
 
   // Who runs the debrief is confirmed (Mel); the designation is used exactly as given.
   assert.equal(engagement.facilitator, "Dr. Grant Tate, Certified Assessment Specialist");
-  assert.equal(hero.proposition, "The 12 Driving Forces® assessment and a private debrief with Dr. Grant Tate, for when your work changes.");
+  // "Dr. Grant Tate" has non-breaking spaces so it never splits over two rows.
+  assert.equal(hero.proposition, "What drives you in an AI-enabled world? A private debrief with Dr.\u00a0Grant\u00a0Tate, for when your work changes.");
+  assert.match(src, /<KeepAiEnabled>\{hero\.proposition\}<\/KeepAiEnabled>/, "AI-enabled does not split at its hyphen in the line under the headline");
+  assert.match(read("app/assessments/page.tsx"), /<KeepAiEnabled>\{DRIVING_FORCES\.hero\.question\}<\/KeepAiEnabled>/, "the collection page's feature band keeps the question, with the name under it");
 
   // Definition first, in the section that explains the six areas: TTI named as the developer, motivations and not behavior.
   assert.equal(forces.intro, "Developed by TTI Success Insights, the 12 Driving Forces® assessment explores the underlying motivations that influence your behavior, decisions and engagement at work.");
@@ -1114,3 +1132,16 @@ test("section 5 from 1024px: the picture and the text are one centred group with
   assert.doesNotMatch(sectionFive, /df-offer__image|df-offer__sample|df-offer__col|rounded-l-none/);
   assert.doesNotMatch(sectionFive, /object-cover|object-\[/, "the 4:5 picture is not cropped");
 });
+
+test("the headline names the instrument and sets its registered mark as a superscript, so the name stays on one row", () => {
+  const src = read(DF_PAGE);
+  // Mel, 2026-12-15 (SEO: "make the headline straightforward"). At full size the mark pushed "12 Driving Forces®" about 30px past the
+  // column and the name split over two rows. As a superscript it fits from 1280px, with the box 16px into the gutter so the last
+  // pixel does not decide the break (the glyphs stay about 24px from the picture).
+  assert.match(src, /text-balance font-medium \$\{STEP\.h1\} lg:-mr-4/);
+  assert.match(src, /hero\.headline\.split\(\/\(®\)\/\)/);
+  assert.match(src, /<sup key=\{i\} className="align-\[0\.36em\] text-\[0\.45em\] leading-\[0\]">/);
+  assert.equal((DRIVING_FORCES.hero.headline.match(/®/g) ?? []).length, 1, "the mark is on the headline once, on first use");
+  assert.doesNotMatch(DRIVING_FORCES.hero.proposition, /®/, "the line under the headline does not repeat the mark");
+});
+
