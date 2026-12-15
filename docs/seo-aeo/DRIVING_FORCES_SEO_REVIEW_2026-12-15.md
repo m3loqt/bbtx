@@ -108,7 +108,7 @@ No site edits, no OpenSEO project changes (no saved keywords, reports or researc
 | B | Explore the 12 Driving Forces® motivation assessment with a private debrief by Dr. Grant Tate, Certified Assessment Specialist. | 127 | Names the person; "Explore" is filler and the page's angle (work is changing) is gone. |
 | **C (used)** | The 12 Driving Forces® motivation assessment with a private debrief by Dr. Grant Tate, Certified Assessment Specialist. For when your work changes. | 147 | B's difference, without the filler, ending on the page's own angle and the hero's words. The first 120 characters (what a phone result shows) hold the keyword, "private debrief" and his name. |
 
-Title ("12 Driving Forces Assessment & Coaching") and H1 ("What drives you in an AI-enabled world?") are unchanged. The description also feeds Open Graph and Twitter. No price, session count or length. The Service markup has its own line, "The 12 Driving Forces® motivation assessment with a private debrief by Dr. Grant Tate.", without the designation, so nothing is marked up as a credential.
+Title ("12 Driving Forces Assessment & Coaching") is unchanged. The H1 was unchanged here, then changed later the same day (see 9.7). The description also feeds Open Graph and Twitter. No price, session count or length. The Service markup has its own line, "The 12 Driving Forces® motivation assessment with a private debrief by Dr. Grant Tate.", without the designation, so nothing is marked up as a credential.
 
 ### 9.2 Before and after
 
@@ -182,3 +182,21 @@ Differentiated for now by purpose, in the page's own words: Driving Forces is a 
 `tsc` clean; eslint clean on the assessment files; 242 tests pass (2 new: the SEO and credibility pass, and the internal-link gating); production build passes in all three states above; rendered at 1440, 1024, 768 and 390px with no sideways overflow.
 
 One regression was found and fixed on the way: a two-sentence definition in 3a made the introduction six lines at 1100px and pushed the first pair's text 10px past the pinned frame. It is now Mel's one sentence, and the pinned circles' size formula leaves 40px more for the head (windows under 780px tall get circles about 40px smaller; 780px and taller are unchanged). One pre-existing observation, not from this change: at 1024px the offer column is about 134px taller than the report picture.
+
+### 9.7 Headline made straightforward (Mel, 2026-12-15, later)
+
+Mel felt the H1 read like an article and asked whether a plain headline is better for visibility. It is, by a small margin. The change was made on the local draft and deployed the same day (Mel: "push to live now"); Grant has not yet approved the wording, so it joins the open checks in OPEN-013.
+
+| Where | Before | After |
+| --- | --- | --- |
+| H1 | What drives you in an AI-enabled world? | 12 Driving Forces® assessment and coaching |
+| Line under the H1 | The 12 Driving Forces® assessment and a private debrief with Dr. Grant Tate, for when your work changes. | What drives you in an AI-enabled world? A private debrief with Dr. Grant Tate, for when your work changes. |
+
+- **Why:** the H1 is the page's on-screen label, and Google says it can use headings to write the title link. Both pages that rank for the term put the instrument in the H1 (section 3), and this page's title already led with it. The page now says what it is before it says what is different about it.
+- **What it will not do:** the exact term has about 40 searches a month, so this is a clarity and consistency fix, not a traffic lever. There is no data here showing that question headlines rank worse.
+- **Differentiator kept:** Grant's approved question is unchanged, word for word. It now opens the line under the H1 and is still the Assessments menu card's text and the collection page's feature heading.
+- **Reverses section 5, item 5** ("the H1 stays as it is"): that advice protected the differentiator, and moving it under the name does that without leaving the name out.
+- **Mark:** the ® is on the headline, which is first use on the page, and is set as a superscript. The line under it no longer repeats it.
+- **Still needs Grant:** the headline and the reworded line are [Draft] and part of `draftCopyApproved`.
+- **Layout:** the name holds on one row from 1280px up (three rows in total, as before). Below 1280px, and on phones, it wraps after "12 Driving".
+

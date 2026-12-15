@@ -256,8 +256,8 @@ bar), so it needs Mel's explicit go and a look at the pages with a photograph be
   updated; the report page (3b) is 712px wide at 1440 and the week map (3c) 712px, with every task still on one line;
   the statement stays at 14.5em and is centred (94px each side at 1440).
 - **Driving Forces page corners (Mel, 2026-12-15):** rounded like the nav. 10px (`rounded-lg`, the site's `--radius`) on
-  the hero image's free corners from 1024px (its left corners; where it bleeds to the window edge, on a tablet and a
-  phone, it stays square), the section 5 image, the report page and the week map (`border-radius` in `assets.css`); 8px
+  the section 5 image, the report page and the week map (`border-radius` in `assets.css`); the hero image is square again
+  (Mel, 2026-12-15: "remove the corner radius on the hero image"); 8px
   (`rounded-md`) on the red buttons, as the nav's CTA. Left square: the grey statement band (it spans the window), the
   track's circles (already round) and the FAQ. `DESIGN.md` section 6 says square corners and 2px buttons: unchanged.
 - **The report page and the week map play once, in view (Mel, 2026-12-15, "alive, not static"):** new
@@ -278,6 +278,12 @@ bar), so it needs Mel's explicit go and a look at the pages with a photograph be
   the fill window is 0.8 of a panel (was 0.5); `GLIDE` is 220ms (was 130). At 1440x900 one pair gets 1,109px of scrolling
   (was 475), its fill 665px (was 214), its rest 277px (was 24), its top slide speed 1.68x the scroll (was 2.65x). The
   page is about 3,600px longer on a 900px window. **To go back:** 400svh, `DWELL` 0, `EASE` 1, `--t` over 0.5, `GLIDE` 130.
+- **Single-row headings (Mel, 2026-12-15):** "you haven't applied the animation on the more than assessment report". The reveal
+  was on that heading, but on a window about 2000px wide it fits on one row, so all five words rose together and the
+  ease-out-expo curve made it a pop of about 300ms. `useRowReveal` now numbers the words 0, 0.4, 0.8 ... (`WORD_STEP`, 72ms
+  apart at the 180ms stagger) when a block fits on one row; longer headings and the statement keep their row numbers.
+  Measured per animation frame at 2000px: words start at 32, 98, 174, 240 and 315ms and settle by 1.5s; at 1440 and 390px
+  (two rows) the timings are unchanged. The same change removed the full stop from the headline and made the hero image square.
 - **Motion, "more sleek" (Mel, 2026-12-15):** (1) six section headings use `RevealHeading` (words in masks, rows 180ms apart,
   1200ms, translate only; the hero `h1` stays plain on purpose, it is on screen at load); the statement and the headings
   share `useRowReveal.ts`. (2) `CountUp` counts the three figures from 0 (2.2s, 220ms apart, once; the real figure is in a
@@ -467,8 +473,13 @@ Built on the local draft from `docs/seo-aeo/DRIVING_FORCES_SEO_REVIEW_2026-12-15
 
 ## Where the content comes from
 
-- Grant-approved: the headline and the two opening paragraphs. The Driving Forces page shows the headline and the
-  proposition; the second paragraph now appears only on the collection page.
+- Grant-approved: the question "What drives you in an AI-enabled world?" and the two opening paragraphs. Until
+  2026-12-15 the question was the Driving Forces H1. After an SEO review (Mel: "make the headline straightforward") the
+  H1 is "12 Driving Forces® assessment and coaching" [Draft] and the question, unchanged, opens the line under it
+  (`hero.question`; `hero.proposition` starts with it). The Assessments menu card and the collection page's feature band
+  still use the question on its own. The second paragraph appears only on the collection page. The ® in the H1 is a
+  superscript and the box reaches 16px into the gutter from 1024px, so the name holds on one row from 1280px; below that
+  it wraps after "12 Driving".
 - Rewritten from BBTx's Drive material (TTI Basic User Guide, debrief guides, Finding Your Why): the twelve
   forces, the questionnaire, the report contents and the mark-up step. No questions or report text copied.
 - Already on bbtx.ai: Grant's role, the IBM account, Personal Assessment & Coaching and $599, privacy wording.
