@@ -192,7 +192,7 @@ test("A3 and A4 carry the supplied wording, word for word", () => {
     [
       ["Structured", "Weekly status report (AI)", "Documenting a process (AI)"],
       ["Altruistic", "Coaching a new supervisor", "Resolving a customer escalation"],
-      ["Intellectual", "Analysing last quarter’s numbers (AI)", "Planning next year’s budget"],
+      ["Intellectual", "Analyzing last quarter’s numbers (AI)", "Planning next year’s budget"],
     ],
   );
   assert.deepEqual(map.keys, { ai: "Likely to change with AI", shrink: "A source of energy that may shrink" });
@@ -893,8 +893,9 @@ test("the three figures count up from 0 once, and the real figure is always in t
   assert.match(comp, /prefers-reduced-motion: reduce/);
   assert.match(comp, /box\.top < window\.innerHeight && box\.bottom > 0\) return/, "already on screen at load: left as it is");
   // Only the visible digits count; the real figure is in a hidden copy for screen readers, and the server renders it.
-  assert.match(comp, /<span className="sr-only">\{value\}<\/span>/);
-  assert.match(comp, /<span ref=\{visible\} aria-hidden="true">\s*\{value\}\s*<\/span>/);
+  // In print the hidden copy is the one shown, so a figure still waiting to count never prints as 0%.
+  assert.match(comp, /<span className="sr-only print:not-sr-only">\{value\}<\/span>/);
+  assert.match(comp, /<span ref=\{visible\} aria-hidden="true" className="print:hidden">\s*\{value\}\s*<\/span>/);
   // The three figures are those in the data, unchanged.
   assert.deepEqual(DRIVING_FORCES.work.figures.map((f) => f.value), ["52%", "19%", "10%"]);
   assert.doesNotMatch(comp, /position: sticky|addEventListener\("(scroll|wheel)"|framer-motion|gsap|lenis/i);

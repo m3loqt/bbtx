@@ -284,14 +284,14 @@ export const DRIVING_FORCES = {
     map: {
       title: "Your week, mapped (illustrative example)",
       description:
-        "Six tasks from a typical week, each linked to the driving force it feeds. Both tasks that feed Structured, the weekly status report and documenting a process, are likely to change with AI, as is analysing last quarter's numbers, which feeds Intellectual. Coaching a new supervisor and resolving a customer escalation feed Altruistic, and planning next year's budget feeds Intellectual; none of these is marked.",
+        "Six tasks from a typical week, each linked to the driving force it feeds. Both tasks that feed Structured, the weekly status report and documenting a process, are likely to change with AI, as is analyzing last quarter's numbers, which feeds Intellectual. Coaching a new supervisor and resolving a customer escalation feed Altruistic, and planning next year's budget feeds Intellectual; none of these is marked.",
       mobileLabel:
         "Six tasks from a typical week, grouped by the driving force each one feeds, with the tasks likely to change with AI marked.",
       heads: ["A week of work", "What it feeds"] as readonly [string, string],
       groups: [
         { force: "Structured", tasks: [{ text: "Weekly status report", ai: true }, { text: "Documenting a process", ai: true }] },
         { force: "Altruistic", tasks: [{ text: "Coaching a new supervisor" }, { text: "Resolving a customer escalation" }] },
-        { force: "Intellectual", tasks: [{ text: "Analysing last quarter’s numbers", ai: true }, { text: "Planning next year’s budget" }] },
+        { force: "Intellectual", tasks: [{ text: "Analyzing last quarter’s numbers", ai: true }, { text: "Planning next year’s budget" }] },
       ] as readonly { force: string; tasks: readonly [{ text: string; ai?: boolean }, { text: string; ai?: boolean }] }[],
       keys: { ai: "Likely to change with AI", shrink: "A source of energy that may shrink" },
       caption: "Illustrative example, not a real client.",

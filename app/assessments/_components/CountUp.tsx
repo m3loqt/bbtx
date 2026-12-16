@@ -64,8 +64,8 @@ export function CountUp({ value, className, delay = 0 }: { value: string; classN
 
   return (
     <span className={className}>
-      <span className="sr-only">{value}</span>
-      <span ref={visible} aria-hidden="true">
+      <span className="sr-only print:not-sr-only">{value}</span>
+      <span ref={visible} aria-hidden="true" className="print:hidden">
         {value}
       </span>
     </span>
