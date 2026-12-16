@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { COLLECTION, CTA_LABEL, CHECKOUT_LIVE, DRIVING_FORCES, PROPOSED } from "../../lib/assessments/assessments.ts";
-import { ASSESSMENT_CATALOGUE, ASSESSMENT_MENU_FEATURE } from "../../lib/assessments/catalogue.ts";
+import { ASSESSMENT_CATALOGUE } from "../../lib/assessments/catalogue.ts";
 import { ASSESSMENT_STATUS, SHOW_ASSESSMENTS, SHOW_DRIVING_FORCES, SHOW_PLACEHOLDERS, isVisible } from "../../lib/assessments/status.ts";
 import { ASSESSMENT_INQUIRY, ENGAGEMENT_INQUIRY_OPTIONS } from "../../lib/promo/inquiry-labels.ts";
 import { getOffering } from "../../lib/offerings/offerings.ts";
@@ -97,7 +97,7 @@ test("both assessment pages are published, with the pages, the nav, the sitemap 
 
 test("Grant's approved question and opening paragraph are kept word for word", () => {
   // The question was the headline until 2026-12-15, when the headline became the instrument's name (an SEO review) and the
-  // question moved, unchanged, to the first words under it. The nav card and the collection page's feature band still use it.
+  // question moved, unchanged, to the first words under it. The collection page's feature band still uses it.
   assert.equal(DRIVING_FORCES.hero.question, "What drives you in an AI-enabled world?");
   assert.ok(DRIVING_FORCES.hero.proposition.startsWith(`${DRIVING_FORCES.hero.question} `), "the line under the headline opens with the question");
   assert.equal(
@@ -420,10 +420,12 @@ test("four assessments, in order, and only Driving Forces has a page", () => {
   }
 });
 
-test("the menu features Driving Forces with its own approved question", () => {
-  assert.equal(ASSESSMENT_MENU_FEATURE.question, DRIVING_FORCES.hero.question);
-  assert.equal(ASSESSMENT_MENU_FEATURE.title, DRIVING_FORCES.name);
-  assert.equal(ASSESSMENT_MENU_FEATURE.href, ASSESSMENT_CATALOGUE[0].path);
+test("the Assessments menu is one row of four, with no Explore card", () => {
+  const nav = read("app/components/Nav.tsx");
+  assert.match(nav, /panelId: "nav-panel-assessments",[\s\S]{0,160}oneRow: true,/);
+  assert.match(nav, /const card = meta\.oneRow \? null :/);
+  assert.match(nav, /card \? "col-span-2 grid-cols-2" : "grid-cols-4"/);
+  assert.equal(ASSESSMENT_CATALOGUE.length, 4, "four columns, one for each");
 });
 
 test("titles, descriptions and share images fit", () => {

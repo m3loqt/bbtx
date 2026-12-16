@@ -22,11 +22,3 @@ export const ASSESSMENT_CATALOGUE: readonly CatalogueEntry[] = [
 ];
 
 export const COMING_SOON = "Coming soon";
-
-/** The right-hand panel of the Assessments menu. A test keeps it equal to the Driving Forces page. */
-export const ASSESSMENT_MENU_FEATURE = {
-  question: "What drives you in an AI-enabled world?",
-  title: "12 Driving Forces® Assessment & Coaching",
-  href: "/assessments/driving-forces",
-  cta: "See the assessment",
-} as const;

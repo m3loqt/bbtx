@@ -13,7 +13,7 @@ import { SiSubstack, SiLinkedin, SiGumroad } from "react-icons/si";
 import { FaMediumM } from "react-icons/fa";
 import { altFor } from "@/lib/seo/image-alt";
 import { SHOW_ASSESSMENTS, SHOW_DRIVING_FORCES } from "@/lib/assessments/status";
-import { ASSESSMENT_CATALOGUE, ASSESSMENT_MENU_FEATURE, COMING_SOON } from "@/lib/assessments/catalogue";
+import { ASSESSMENT_CATALOGUE, COMING_SOON } from "@/lib/assessments/catalogue";
 
 const NAV_TRANSITION = { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
 // Colour changes that come from opening or closing a menu are quick; the bar's
@@ -140,8 +140,6 @@ const DROPDOWNS: Record<string, DropdownItem[]> = {
 // then (or if that fails) it shows the built-in card below, so it is never empty.
 type ExploreCard = {
   title: string;
-  /** Set in place of a picture: the card is then a dark panel carrying this question. */
-  question?: string;
   excerpt: string;
   category: string | null;
   /** A site path ("/offerings/x.webp") or an https URL of a blog cover. */
@@ -178,7 +176,10 @@ const MENU_META: Record<
     panelId: string;
     allLabel: string;
     allHref: string;
-    exploreCta: string;
+    /** The action on the "Explore" card. A menu laid out in one row has no card. */
+    exploreCta?: string;
+    /** Every item side by side and no "Explore" card (Assessments: Mel, 2026-12-16). */
+    oneRow?: boolean;
     /** Also put "All ..." at the foot of the phone menu's list. */
     allOnPhone?: boolean;
     /** A fixed card. Without one, the menu shows the latest article from /api/nav-explore. */
@@ -209,28 +210,20 @@ const MENU_META: Record<
           allLabel: "All assessments",
           allHref: "/assessments",
           allOnPhone: true,
-          exploreCta: ASSESSMENT_MENU_FEATURE.cta,
-          feature: {
-            title: ASSESSMENT_MENU_FEATURE.title,
-            question: ASSESSMENT_MENU_FEATURE.question,
-            excerpt: "",
-            category: null,
-            image: null,
-            href: ASSESSMENT_MENU_FEATURE.href,
-          },
+          oneRow: true,
         },
       }
     : {}),
 };
 
 /** One service or resource: the name, the description under it. */
-function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => void }) {
+function MenuItem({ item, stacked, onNavigate }: { item: DropdownItem; stacked?: boolean; onNavigate: () => void }) {
   if (!item.href) {
     return (
       <div className="-mx-4 row-span-2 grid grid-rows-subgrid px-4 py-3.5">
-        {/* The label is a pill to the right of the name (Mel, 2026-12-15), not a line under the description. It wraps under the
-            name only if the two do not fit side by side. */}
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        {/* The label is a pill to the right of the name (Mel, 2026-12-15), not a line under the description. In a one-row menu the
+            columns are too narrow for both, so every pill sits under its name, the same in each column. */}
+        <span className={stacked ? "flex flex-col items-start gap-y-1.5" : "flex flex-wrap items-center gap-x-3 gap-y-1.5"}>
           <span className="text-[16px] font-medium leading-snug text-[#666666] xl:text-[17px]">{item.title}</span>
           <span className="rounded-full bg-[#f0f0f0] px-2.5 py-0.5 text-[13px] font-medium leading-4 text-[#666666]">{COMING_SOON}</span>
         </span>
@@ -259,21 +252,6 @@ function MenuItem({ item, onNavigate }: { item: DropdownItem; onNavigate: () => 
 }
 
 function ExploreLink({ card, cta, onNavigate }: { card: ExploreCard; cta: string; onNavigate: () => void }) {
-  if (card.question) {
-    return (
-      <a
-        href={card.href}
-        onClick={onNavigate}
-        className="group block rounded-lg bg-[#161616] p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ca3726]"
-      >
-        <p className="text-balance text-[20px] font-medium leading-snug">
-          <KeepAiEnabled>{card.question}</KeepAiEnabled>
-        </p>
-        <p className="mt-3 text-pretty text-[14px] leading-relaxed text-white/70 xl:text-[15px]">{card.title}</p>
-        <span className="mt-4 inline-block text-[14px] font-medium underline xl:text-[15px] decoration-white/35 underline-offset-4 group-hover:decoration-white">{cta}</span>
-      </a>
-    );
-  }
   return (
     <a
       href={card.href}
@@ -350,9 +328,9 @@ function MegaPanel({
 }) {
   const items = DROPDOWNS[label];
   const meta = MENU_META[label];
-  // Two columns of equal weight, filled top to bottom: 6 services -> 3 + 3, 5 resources -> 3 + 2.
-  const perColumn = Math.ceil(items.length / 2);
-  const card = meta.feature ?? explore?.resources ?? EXPLORE_FALLBACK;
+  // Two columns of equal weight, filled top to bottom: 6 services -> 3 + 3, 5 resources -> 3 + 2. A one-row menu has four.
+  const perColumn = meta.oneRow ? 1 : Math.ceil(items.length / 2);
+  const card = meta.oneRow ? null : (meta.feature ?? explore?.resources ?? EXPLORE_FALLBACK);
 
   return (
     <div
@@ -373,22 +351,24 @@ function MegaPanel({
           (--navw, set on the wrapper) and its side gaps, so it sits exactly where it sat when the panel was the card's width. */}
       <div className="mx-auto w-[calc(100%-1.5rem)] max-w-[var(--navw,1280px)] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]">
         <div className="mx-5 border-t border-black/[0.07]" aria-hidden="true" />
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-x-9 px-9 pb-6 pt-4 xl:px-12">
+        <div className={`grid gap-x-9 px-9 pb-6 pt-4 xl:px-12 ${card ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]" : ""}`}>
           {/* Two rows per item (title, description), filled column by column. The DOM order
               is still all of column one, then column two, so Tab and screen readers read it
               the same way as before. */}
           <div
-            className="col-span-2 grid grid-flow-col grid-cols-2 content-start gap-x-9"
+            className={`grid grid-flow-col content-start gap-x-9 ${card ? "col-span-2 grid-cols-2" : "grid-cols-4"}`}
             style={{ gridTemplateRows: `repeat(${perColumn * 2}, auto)` }}
           >
             {items.map((item) => (
-              <MenuItem key={item.title} item={item} onNavigate={onNavigate} />
+              <MenuItem key={item.title} item={item} stacked={meta.oneRow} onNavigate={onNavigate} />
             ))}
           </div>
-          <div className="border-l border-black/[0.07] pl-9 pt-3.5">
-            <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">Explore</p>
-            <ExploreLink card={card} cta={meta.exploreCta} onNavigate={onNavigate} />
-          </div>
+          {card && (
+            <div className="border-l border-black/[0.07] pl-9 pt-3.5">
+              <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">Explore</p>
+              <ExploreLink card={card} cta={meta.exploreCta ?? "Explore"} onNavigate={onNavigate} />
+            </div>
+          )}
         </div>
         <div className="mx-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-black/[0.07] px-4 py-3 xl:px-7">
           <a

@@ -201,17 +201,18 @@ test("the footer row of each menu has room at the sides and between its links fr
   // Mel, 2026-12-15: "this part feels cramped, increase padding x". The row and the grid above it get the same extra, so the
   // "All services" link lines up with the item titles and the last link with the card's right edge.
   assert.match(nav, /border-t border-black\/\[0\.07\] px-4 py-3 xl:px-7">/);
-  assert.match(nav, /gap-x-9 px-9 pb-6 pt-4 xl:px-12">/);
+  assert.match(nav, /gap-x-9 px-9 pb-6 pt-4 xl:px-12 /);
   assert.match(nav, /className="flex flex-wrap items-center gap-x-5 gap-y-1\.5 xl:gap-x-8"/);
   // A size class once landed in the middle of "focus-visible:outline-2", which silently dropped the red focus ring.
   assert.doesNotMatch(nav, /focus-visible [a-z:]+\[[^\]]*\]:outline/);
   assert.match(nav, /text-\[#111111\] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-\[#ca3726\] xl:text-\[15px\]"/, "the All services link");
 });
 
-test('"Coming soon" is a pill to the right of the assessment name, in the menu and in the phone menu', () => {
+test('"Coming soon" is a pill by the assessment name, in the menu and in the phone menu', () => {
   const nav = read(NAV);
   // Mel, 2026-12-15: "put the coming soon in a pill placed on the right of the name". It was a line under the description.
-  assert.match(nav, /<span className="flex flex-wrap items-center gap-x-3 gap-y-1\.5">\s*<span className="text-\[16px\] font-medium leading-snug text-\[#666666\] xl:text-\[17px\]">\{item\.title\}<\/span>\s*<span className="rounded-full bg-\[#f0f0f0\] px-2\.5 py-0\.5 text-\[13px\] font-medium leading-4 text-\[#666666\]">\{COMING_SOON\}<\/span>/);
+  // In the one-row Assessments menu (2026-12-16) the columns are too narrow for both, so the pill sits under the name.
+  assert.match(nav, /<span className=\{stacked \? "flex flex-col items-start gap-y-1\.5" : "flex flex-wrap items-center gap-x-3 gap-y-1\.5"\}>\s*<span className="text-\[16px\] font-medium leading-snug text-\[#666666\] xl:text-\[17px\]">\{item\.title\}<\/span>\s*<span className="rounded-full bg-\[#f0f0f0\] px-2\.5 py-0\.5 text-\[13px\] font-medium leading-4 text-\[#666666\]">\{COMING_SOON\}<\/span>/);
   assert.doesNotMatch(nav, /mt-2 block font-medium">\{COMING_SOON\}/, "no longer a line under the description");
   assert.match(nav, /shrink-0 rounded-full bg-white\/10 px-2\.5 py-0\.5 text-xs font-medium text-white\/60">\{COMING_SOON\}/, "the phone menu's label is a pill too");
   assert.equal((nav.match(/\{COMING_SOON\}/g) ?? []).length, 2, "it appears in the menu and in the phone menu only");
